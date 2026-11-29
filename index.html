@@ -609,6 +609,15 @@
     }
   }
 
+  function bytesToBase64(uint8Arr) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < uint8Arr.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, uint8Arr.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
   // Silent Auto-Copy to Clipboard Helper
   function copyTextSilently(text) {
     if (!text) return;
@@ -652,7 +661,7 @@
       return JSON.stringify({
         s: Array.from(salt),
         i: Array.from(iv),
-        d: Array.from(new Uint8Array(cipher))
+        d: bytesToBase64(new Uint8Array(cipher))
       });
     },
     async decrypt(packedString, passphrase) {
@@ -794,7 +803,6 @@
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  // Helper: Parse item date to YYYY-MM-DD for accurate date-range filtering
   function getItemIsoDate(item) {
     if (item && typeof item.id === 'number') {
       const dt = new Date(item.id);
@@ -845,13 +853,10 @@
     const saveBtn = document.getElementById('btn-save-tx');
     const typeSelect = document.getElementById('tx-type');
 
-    // Chai inputs
     const customCupsInput = document.getElementById('custom-chai-cups');
     const customEmpInput = document.getElementById('custom-emp-name');
     const chaiPayAmtInput = document.getElementById('chai-pay-amount');
     const chaiPayNoteInput = document.getElementById('chai-pay-note');
-
-    // DB inputs
     const customDbInput = document.getElementById('custom-db-amount');
 
     amtInput.addEventListener('blur', () => {
@@ -888,7 +893,6 @@
       }
     });
 
-    // Keyboard flow inside Chai inputs
     customCupsInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -923,7 +927,6 @@
       }
     });
 
-    // Keyboard flow inside DB custom input
     customDbInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -932,7 +935,6 @@
       }
     });
 
-    // Global Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const activeEl = document.activeElement;
       const isInputActive = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
@@ -946,7 +948,6 @@
 
       const key = e.key.toLowerCase();
 
-      // Tab Switching Shortcuts
       if (key === 'a') {
         e.preventDefault();
         switchTab('active');
@@ -978,7 +979,6 @@
         return;
       }
 
-      // Context-Specific Shortcuts for Atul Chai Tab
       if (activeTab === 'chai') {
         if (key === '1') {
           e.preventDefault();
@@ -1008,7 +1008,6 @@
         return;
       }
 
-      // Context-Specific Shortcuts for DB (Daan Bhikari) Tab
       if (activeTab === 'db') {
         if (key === '1') {
           e.preventDefault();
@@ -1029,7 +1028,6 @@
         return;
       }
 
-      // Active Shift Designated Shortcuts: [+] Cash IN, [-] Cash OUT, [M] Focus Amount
       if (activeTab === 'active' && appState.currentShift && appState.currentShift.status === 'ACTIVE') {
         if (e.key === '+' || e.key === '=') {
           e.preventDefault();
@@ -1050,7 +1048,6 @@
         }
       }
 
-      // Context-Specific Shortcuts for Active Shift Check-In / Check-Out
       if (key === 'i') {
         e.preventDefault();
         switchTab('active');
@@ -1120,6 +1117,7 @@
     document.getElementById('sync-status').textContent = '⚡ Syncing...';
     const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/data.json?ref=${DATA_BRANCH}&_t=${Date.now()}`;
 
+    let rawBase64Content = '';
     try {
       const res = await fetch(url, {
         cache: 'no-store',
@@ -1132,25 +1130,53 @@
       if (res.status === 200) {
         const json = await res.json();
         fileSha = json.sha;
-        const decodedContent = safeBase64Decode(json.content);
-        const decrypted = await CryptoEngine.decrypt(decodedContent, cfg.pass);
-        appState = JSON.parse(decrypted);
-        if (!appState.history) appState.history = [];
-        ensureChaiState();
-        ensureDbState();
-        persistLocalState();
-        document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
-        renderUI();
-        renderHistory();
-        renderChaiUI();
-        renderDbUI();
+        rawBase64Content = json.content || '';
+
+        // 1MB+ File Fallback: GitHub Contents API omits content above 1MB; fetch via Git Blobs API
+        if (!rawBase64Content.trim() && json.sha) {
+          const blobUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/git/blobs/${json.sha}`;
+          const blobRes = await fetch(blobUrl, {
+            cache: 'no-store',
+            headers: {
+              'Authorization': `Bearer ${cfg.token}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (!blobRes.ok) {
+            document.getElementById('sync-status').textContent = `Blob Sync Error (${blobRes.status})`;
+            return;
+          }
+          const blobJson = await blobRes.json();
+          rawBase64Content = blobJson.content || '';
+        }
       } else if (res.status === 404) {
         await pushToGitHub();
+        return;
       } else {
         document.getElementById('sync-status').textContent = `Sync Error (${res.status})`;
+        return;
       }
-    } catch (e) {
-      console.error(e);
+    } catch (netErr) {
+      console.error(netErr);
+      document.getElementById('sync-status').textContent = 'Offline / Network Error';
+      return;
+    }
+
+    try {
+      const decodedContent = safeBase64Decode(rawBase64Content);
+      const decrypted = await CryptoEngine.decrypt(decodedContent, cfg.pass);
+      appState = JSON.parse(decrypted);
+      if (!appState.history) appState.history = [];
+      ensureChaiState();
+      ensureDbState();
+      persistLocalState();
+      document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
+      renderUI();
+      renderHistory();
+      renderChaiUI();
+      renderDbUI();
+    } catch (decErr) {
+      console.error(decErr);
       document.getElementById('sync-status').textContent = 'Passphrase Incorrect';
     }
   }
@@ -1248,7 +1274,6 @@
       timestamp: ts
     });
 
-    // Auto Cash OUT from Active Shift with remark "DB"
     if (appState.currentShift && appState.currentShift.status === 'ACTIVE') {
       appState.currentShift.entries.unshift({
         id: entryId + 1,
@@ -1472,7 +1497,6 @@
       timestamp: ts
     });
 
-    // Optional auto-entry into Active Galla Shift Cash OUT
     if (syncGalla && appState.currentShift && appState.currentShift.status === 'ACTIVE') {
       appState.currentShift.entries.unshift({
         id: entryId + 1,
