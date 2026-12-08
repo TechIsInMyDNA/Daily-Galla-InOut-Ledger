@@ -699,6 +699,7 @@
   };
   let fileSha = null;
   let isSyncing = false;
+  let pendingPush = false;
   let activeTab = 'active';
 
   function ensureChaiState() {
@@ -1106,7 +1107,7 @@
   }
 
   async function syncWithGitHub(force = false) {
-    if (isSyncing && !force) return;
+    if ((isSyncing || pendingPush) && !force) return;
     const cfg = getConfig();
     if (!cfg.token || !cfg.pass) {
       document.getElementById('sync-status').textContent = '⚠️ Config missing';
@@ -1162,6 +1163,9 @@
       return;
     }
 
+    // Skip overwriting if a local push started while we were fetching
+    if (isSyncing || pendingPush) return;
+
     try {
       const decodedContent = safeBase64Decode(rawBase64Content);
       const decrypted = await CryptoEngine.decrypt(decodedContent, cfg.pass);
@@ -1185,14 +1189,24 @@
     const cfg = getConfig();
     if (!cfg.token || !cfg.pass) return false;
 
-    isSyncing = true;
-    document.getElementById('sync-status').textContent = retryCount > 0 ? `Retrying sync (${retryCount}/4)...` : 'Cloud saving...';
+    // Queue rapid/concurrent saves so they never collide
+    if (isSyncing && retryCount === 0) {
+      pendingPush = true;
+      return true;
+    }
 
-    await fetchLatestSha();
+    isSyncing = true;
+    pendingPush = false;
+    document.getElementById('sync-status').textContent = retryCount > 0 ? `Retrying (${retryCount}/4)...` : '⚡ Instant saving...';
+
+    // Use cached fileSha directly for instant PUT; only fetch if missing
+    if (!fileSha) {
+      await fetchLatestSha();
+    }
     const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/data.json`;
     
     try {
-      const encrypted = await CryptoEngine.encrypt(JSON.stringify(appState, null, 2), cfg.pass);
+      const encrypted = await CryptoEngine.encrypt(JSON.stringify(appState), cfg.pass);
       const encodedPayload = safeBase64Encode(encrypted);
 
       const payload = {
@@ -1214,11 +1228,15 @@
       if (res.ok) {
         const data = await res.json();
         fileSha = data.content.sha;
-        document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
         isSyncing = false;
+        if (pendingPush) {
+          return pushToGitHub(0);
+        }
+        document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
         return true;
       } else if (res.status === 409 && retryCount < 4) {
-        await new Promise(r => setTimeout(r, 400 + (retryCount * 250)));
+        await fetchLatestSha();
+        await new Promise(r => setTimeout(r, 150 + (retryCount * 150)));
         return pushToGitHub(retryCount + 1);
       } else {
         document.getElementById('sync-status').textContent = 'Commit failed (Check Token)';
@@ -1227,7 +1245,7 @@
       }
     } catch (e) {
       if (retryCount < 4) {
-        await new Promise(r => setTimeout(r, 500));
+        await new Promise(r => setTimeout(r, 300));
         return pushToGitHub(retryCount + 1);
       }
       document.getElementById('sync-status').textContent = 'Connection Error';
