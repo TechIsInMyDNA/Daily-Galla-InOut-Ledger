@@ -31,7 +31,7 @@
     .btn-amber { background: var(--amber); color: #000; font-weight: 700; }
     .btn-wa { background: #25D366; color: #000; font-weight: 700; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
-    .tab-btn { flex: 1; padding: 10px 4px; background: transparent; border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-weight: 700; font-size: 0.74rem; cursor: pointer; text-align: center; }
+    .tab-btn { flex: 1; padding: 8px 2px; background: transparent; border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-weight: 700; font-size: 0.66rem; cursor: pointer; text-align: center; line-height: 1.2; }
     .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); }
     .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
@@ -156,6 +156,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .gullak-row {
       margin-top: 8px;
@@ -186,12 +187,129 @@
       border-color: var(--green);
       color: var(--green);
     }
+    .gullak-check-label.done-upi {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
     .gullak-check-label input[type="checkbox"] {
       width: 15px;
       height: 15px;
       margin: 0;
       accent-color: var(--green);
       cursor: pointer;
+    }
+
+    /* Mode Toggle (Cash vs UPI) */
+    .mode-pill-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .mode-pill {
+      flex: 1;
+      padding: 7px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #0b1120;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .mode-pill.active-cash {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+    }
+    .mode-pill.active-upi {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+    }
+
+    /* Undo Bar */
+    .undo-bar {
+      background: #1e293b;
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Modal Overlay for Denomination Counter */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 999;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .denom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .denom-label {
+      width: 68px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--amber);
+    }
+    .denom-input {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .denom-sub {
+      width: 82px;
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Analytics Card */
+    .analytics-box {
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .quick-stats-line {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -210,10 +328,10 @@
     </div>
   </div>
 
-  <!-- Settings Panel -->
+  <!-- Settings & Export/Backup Panel -->
   <div id="config-card" class="card hidden">
     <div class="flex-between" style="margin-bottom:10px;">
-      <h3 style="font-size:0.95rem;">Configuration & Security</h3>
+      <h3 style="font-size:0.95rem;">Configuration, Security & Backup</h3>
       <button class="btn btn-sm" onclick="toggleConfig()">✕ Close</button>
     </div>
     <div class="input-group">
@@ -232,23 +350,39 @@
       <label>Master Passphrase (AES-GCM Encryption Key)</label>
       <input type="password" id="cfg-pass" placeholder="Secret passphrase" />
     </div>
-    <button class="btn btn-primary" style="width:100%;" onclick="saveConfig()">Lock & Connect</button>
+    <button class="btn btn-primary" style="width:100%; margin-bottom:10px;" onclick="saveConfig()">Lock & Connect</button>
+
+    <div style="border-top:1px dashed var(--card-border); padding-top:10px;">
+      <label style="display:block; margin-bottom:6px;">Offline Export & Backup</label>
+      <div class="grid-2">
+        <button class="btn btn-green btn-sm" style="padding:9px;" onclick="exportToCSV()">📊 Export CSV (Excel)</button>
+        <button class="btn btn-amber btn-sm" style="padding:9px;" onclick="downloadJSONBackup()">💾 Backup JSON</button>
+      </div>
+    </div>
   </div>
 
-  <!-- 4-Tab Switcher -->
-  <div style="display:flex; gap:5px;">
-    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active [A]</button>
-    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History [H] (<span id="history-count">0</span>)</button>
-    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai [C] (<span id="chai-due-badge">₹0</span>)</button>
-    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB [D] (<span id="db-total-badge">₹0</span>)</button>
+  <!-- 6-Tab Switcher -->
+  <div style="display:flex; gap:4px;">
+    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
+    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
+    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai<br>[C] (<span id="chai-due-badge">₹0</span>)</button>
+    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB<br>[D] (<span id="db-total-badge">₹0</span>)</button>
+    <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
+    <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
   </div>
 
   <!-- ================= TAB 1: ACTIVE SHIFT VIEW ================= -->
   <div id="view-active" class="flex-between" style="flex-direction:column; gap:12px; width:100%;">
     <div class="flex-between" style="width:100%; padding: 0 4px;">
       <span id="shift-badge" class="badge badge-closed">NO ACTIVE SHIFT</span>
-      <span id="shift-time" style="font-size:0.75rem; color:var(--muted);"></span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span id="upi-net-badge" class="badge badge-primary hidden">UPI: ₹0</span>
+        <span id="shift-time" style="font-size:0.75rem; color:var(--muted);"></span>
+      </div>
     </div>
+
+    <!-- Bank-wise UPI Stats Bar -->
+    <div id="upi-bank-stats" class="hidden" style="width:100%; display:flex; flex-wrap:wrap; gap:6px; padding: 0 4px;"></div>
 
     <div class="grid-3" style="width:100%;">
       <div class="stat-box">
@@ -256,7 +390,7 @@
         <div id="stat-open" class="stat-val">₹0</div>
       </div>
       <div class="stat-box">
-        <label>Net In/Out</label>
+        <label>Net Cash In/Out</label>
         <div id="stat-net" class="stat-val">₹0</div>
       </div>
       <div class="stat-box" style="border-color: rgba(56, 189, 248, 0.4);">
@@ -276,16 +410,52 @@
         <input type="number" id="in-open-cash" placeholder="e.g. 2000" />
       </div>
       <button id="btn-checkin" class="btn btn-green" style="width:100%;" onclick="startShift()">✓ Check-In (Start Shift) [I]</button>
+
+      <!-- Pappa Baithe Hain Toggle -->
+      <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--card-border); display:flex; justify-content:space-between; align-items:center;">
+        <label for="pappa-mode-toggle" style="text-transform:none; font-size:0.8rem; color:var(--amber); cursor:pointer; display:flex; align-items:center; gap:7px; margin:0;">
+          <input type="checkbox" id="pappa-mode-toggle" onchange="togglePappaMode(this.checked)" style="width:16px; height:16px; accent-color:var(--amber); cursor:pointer;" />
+          👨 Pappa Baithe Hain (Log to Pappa's Shift)
+        </label>
+        <span id="pappa-mode-badge" class="badge badge-amber hidden">ON</span>
+      </div>
     </div>
 
     <div id="active-card" class="card hidden" style="width:100%;">
-      <div class="flex-between" style="margin-bottom:12px;">
+      <div class="flex-between" style="margin-bottom:10px;">
         <div>
-          <h3 style="font-size:0.95rem;">Log Galla Movement</h3>
+          <h3 id="entry-card-title" style="font-size:0.95rem;">Log Galla Movement</h3>
           <div style="font-size:0.68rem; color:var(--muted); margin-top:2px;">Keys: [+] Cash IN | [-] Cash OUT | [M] Amount Box</div>
         </div>
-        <button class="btn btn-red btn-sm" tabindex="-1" onclick="endShiftPrompt()">Close Shift [O]</button>
+        <button id="btn-close-shift" class="btn btn-red btn-sm" tabindex="-1" onclick="openCheckoutModal()">Close Shift [O]</button>
+        <button id="btn-clear-pappa" class="btn btn-amber btn-sm hidden" tabindex="-1" onclick="clearPappaShift()">Clear Pappa Log</button>
       </div>
+
+      <!-- Cash vs UPI Mode Toggle -->
+      <div class="mode-pill-group">
+        <button type="button" id="mode-cash-btn" class="mode-pill active-cash" onclick="setTxMode('CASH')">💵 Cash (Galla)</button>
+        <button type="button" id="mode-upi-btn" class="mode-pill" onclick="setTxMode('UPI')">📲 UPI / Online</button>
+      </div>
+
+      <!-- UPI Bank / QR Selector -->
+      <div id="upi-bank-container" class="hidden" style="margin-bottom:10px;">
+        <div class="grid-2">
+          <div class="input-group" style="margin-bottom:0;">
+            <label>Bank / QR</label>
+            <select id="tx-upi-bank" onchange="onUpiBankChange()">
+              <option value="ICICI">ICICI Bank QR</option>
+              <option value="AU Bank">AU Bank</option>
+              <option value="Ujjivan">Ujjivan Bank</option>
+              <option value="OTHER">Other Bank...</option>
+            </select>
+          </div>
+          <div id="upi-bank-custom-wrap" class="input-group hidden" style="margin-bottom:0;">
+            <label>Custom Bank Name</label>
+            <input type="text" id="tx-upi-bank-custom" placeholder="e.g. SBI / HDFC" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="input-group">
           <label>Type [+ / -]</label>
@@ -308,9 +478,13 @@
 
     <div class="card" style="width:100%;">
       <div class="flex-between" style="margin-bottom:8px;">
-        <h3 style="font-size:0.9rem;">Current Shift Activity Log</h3>
-        <span id="log-count" style="font-size:0.75rem; color:var(--muted);">0 entries</span>
+        <h3 id="log-list-title" style="font-size:0.9rem;">Current Shift Activity Log</h3>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button id="btn-share-pappa" class="btn btn-wa btn-sm hidden" style="padding:2px 7px; font-size:0.68rem;" onclick="sharePappaShiftWA()">📤 WA</button>
+          <span id="log-count" style="font-size:0.75rem; color:var(--muted);">0 entries</span>
+        </div>
       </div>
+      <div id="undo-container"></div>
       <div id="log-list">
         <div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:12px;">Galla is idle. No entries logged.</div>
       </div>
@@ -324,7 +498,7 @@
       <span style="font-size:0.75rem; color:var(--muted);">Click card to expand | Share to WA</span>
     </div>
 
-    <!-- Total Gullak 1% Savings Tracker -->
+    <!-- Total Gullak 1% Savings Tracker (Cash + UPI) -->
     <div class="gullak-banner">
       <div>
         <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--green);">
@@ -333,10 +507,38 @@
         <div id="gullak-meta-text" style="font-size:0.7rem; color:var(--muted); margin-top:2px;">
           0 shifts saved in Gullak
         </div>
+        <div id="upi-gullak-meta-text" style="font-size:0.68rem; color:var(--primary); margin-top:2px; font-weight:700;">
+          📲 UPI Gullak: ₹0 (Pending: ₹0)
+        </div>
       </div>
       <div style="text-align:right;">
         <div id="gullak-total-val" style="font-size:1.25rem; font-weight:900; color:var(--green);">₹0</div>
         <div id="gullak-pending-val" style="font-size:0.68rem; color:var(--amber); font-weight:700;">Pending: ₹0</div>
+      </div>
+    </div>
+
+    <!-- Daily / Monthly Profit & Expense Analytics Card -->
+    <div class="analytics-box" id="analytics-card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <span style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--primary);">📊 Daily & Monthly Summary</span>
+        <span id="analytics-month-label" style="font-size:0.68rem; color:var(--muted); font-weight:700;"></span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div style="background:#131b2e; padding:7px 9px; border-radius:7px; border:1px solid var(--card-border);">
+          <div style="font-size:0.65rem; color:var(--muted); font-weight:700;">AAJ (TODAY)</div>
+          <div id="an-today-net" style="font-size:0.95rem; font-weight:800; margin-top:2px;">₹0</div>
+          <div id="an-today-sub" style="font-size:0.66rem; color:var(--muted);">In: ₹0 | Out: ₹0</div>
+        </div>
+        <div style="background:#131b2e; padding:7px 9px; border-radius:7px; border:1px solid var(--card-border);">
+          <div style="font-size:0.65rem; color:var(--muted); font-weight:700;">IS MAHINE (MONTH)</div>
+          <div id="an-month-net" style="font-size:0.95rem; font-weight:800; margin-top:2px;">₹0</div>
+          <div id="an-month-sub" style="font-size:0.66rem; color:var(--muted);">In: ₹0 | Out: ₹0</div>
+        </div>
+      </div>
+      <div id="an-expense-cats" style="font-size:0.72rem; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <div class="quick-stats-line">
+        <span>📈 Avg/Day (Month): <strong id="an-avg-day" class="c-primary">₹0</strong></span>
+        <span>🏆 Highest Shift: <strong id="an-best-shift" class="c-green">₹0</strong></span>
       </div>
     </div>
 
@@ -357,19 +559,17 @@
 
   <!-- ================= TAB 3: ATUL CHAIWALA LEDGER ================= -->
   <div id="view-chai" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
-    <!-- Top Summary Card -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:12px;">
         <div>
           <h3 style="font-size:0.98rem; color:var(--amber);">☕ ATUL CHAIWALA HISAAB</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] [2] [3] Cups | [P] Pay | [R] Rate</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] [2] [3] Cups | [P] Pay | [T] Rate</div>
         </div>
         <button class="btn btn-sm" tabindex="-1" onclick="setChaiRate()" style="border: 1px solid var(--card-border);">
-          Rate: <span id="chai-rate-display" class="c-amber">₹10</span>/cup ⚙️ [R]
+          Rate: <span id="chai-rate-display" class="c-amber">₹10</span>/cup ⚙️ [T]
         </button>
       </div>
 
-      <!-- 3-Column Chai Stats -->
       <div class="grid-3">
         <div class="stat-box">
           <label>Total Cups</label>
@@ -385,7 +585,6 @@
         </div>
       </div>
 
-      <!-- Quick Add Chai Cups -->
       <div style="margin-top:14px;">
         <label style="display:block; margin-bottom:6px;">Add Chai Cups (Press 1, 2, 3 or Enter Custom)</label>
         <div class="grid-4">
@@ -400,12 +599,12 @@
       </div>
     </div>
 
-    <!-- Employee Chai Cash (1-Click Fixed Rate Cash Given to Staff) -->
+    <!-- Employee Chai Cash -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <div>
           <h3 style="font-size:0.9rem; color:var(--primary);">👥 Employee Chai Cash (1-Click <span class="emp-rate-tag c-amber">₹10</span>)</h3>
-          <div style="font-size:0.68rem; color:var(--muted);">Keys: [G] Gaurav | [U] Pandurang | [E] Employee</div>
+          <div style="font-size:0.68rem; color:var(--muted);">Keys: [G] Gaurav | [U] Pandurang | [R] Ravi</div>
         </div>
         <span id="emp-chai-total-badge" class="badge badge-primary">Total: ₹0</span>
       </div>
@@ -417,12 +616,11 @@
         <button class="btn btn-primary" tabindex="-1" onclick="giveEmployeeChai('Pandurang')" style="padding:9px 6px; font-size:0.8rem;">
           Pandurang [U]<br><span style="font-size:0.68rem; opacity:0.85;">+<span class="emp-rate-tag">₹10</span></span>
         </button>
-        <button class="btn btn-primary" tabindex="-1" onclick="giveEmployeeChai('Employee')" style="padding:9px 6px; font-size:0.8rem;">
-          Employee [E]<br><span style="font-size:0.68rem; opacity:0.85;">+<span class="emp-rate-tag">₹10</span></span>
+        <button class="btn btn-primary" tabindex="-1" onclick="giveEmployeeChai('Ravi')" style="padding:9px 6px; font-size:0.8rem;">
+          Ravi [R]<br><span style="font-size:0.68rem; opacity:0.85;">+<span class="emp-rate-tag">₹10</span></span>
         </button>
       </div>
 
-      <!-- Optional Custom Employee Name + Galla Auto-Out Toggle -->
       <div style="display:flex; gap:6px; margin-bottom:8px;">
         <input type="text" id="custom-emp-name" tabindex="15" placeholder="Other employee name..." style="padding:7px 9px; font-size:0.82rem;" />
         <button class="btn btn-sm" tabindex="-1" onclick="giveCustomEmployeeChai()" style="white-space:nowrap; border:1px solid var(--card-border);">+<span class="emp-rate-tag">₹10</span> Add</button>
@@ -431,14 +629,11 @@
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
         <input type="checkbox" id="emp-chai-sync-galla" checked tabindex="16" style="width:15px; height:15px; accent-color:var(--primary);" />
         <label for="emp-chai-sync-galla" style="text-transform:none; font-size:0.75rem; color:var(--text); cursor:pointer;">
-          Active Shift ke Galla Cash OUT me bhi auto-minus karein
+          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
       </div>
 
-      <!-- Employee-Wise Summary -->
       <div id="emp-chai-summary-list" style="margin-bottom:6px;"></div>
-
-      <!-- Recent Employee Chai Logs -->
       <div id="emp-chai-logs-list"></div>
     </div>
 
@@ -461,7 +656,7 @@
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; margin-top:4px;">
         <input type="checkbox" id="chai-sync-galla" checked tabindex="13" style="width:16px; height:16px; accent-color:var(--primary);" />
         <label for="chai-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
-          Active Shift ke Galla Cash OUT me bhi auto-minus karein
+          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
       </div>
       <button id="btn-chai-pay" class="btn btn-green" tabindex="14" style="width:100%;" onclick="payAtulChai()">✓ Record Payment</button>
@@ -474,7 +669,6 @@
         <button class="btn btn-wa btn-sm" tabindex="-1" onclick="shareChaiReportWA()">📤 Share Hisaab</button>
       </div>
 
-      <!-- Custom Date Range Filter -->
       <div class="date-filter-bar">
         <div class="date-filter-field">
           <span>From Date</span>
@@ -508,7 +702,6 @@
 
   <!-- ================= TAB 4: DB (DAAN BHIKARI) LEDGER ================= -->
   <div id="view-db" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
-    <!-- Top Summary & Coin Controls Card -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:12px;">
         <div>
@@ -520,7 +713,6 @@
         </button>
       </div>
 
-      <!-- 3-Column DB Stats -->
       <div class="grid-3">
         <div class="stat-box">
           <label>Aaj Ka DB</label>
@@ -536,10 +728,9 @@
         </div>
       </div>
 
-      <!-- Quick Coin Out Buttons + Custom Input -->
       <div style="margin-top:14px;">
         <div class="flex-between" style="margin-bottom:6px;">
-          <label>Coin Out (Auto Cash OUT in Active Shift as "DB")</label>
+          <label>Coin Out (Auto Cash OUT as "DB")</label>
           <span id="db-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
         </div>
         <div class="grid-5">
@@ -558,7 +749,6 @@
       </div>
     </div>
 
-    <!-- Day-Wise DB Summary -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <h3 style="font-size:0.9rem;">📅 Day-Wise DB Summary</h3>
@@ -569,7 +759,6 @@
       </div>
     </div>
 
-    <!-- Detailed DB Logs -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <h3 style="font-size:0.9rem;">📜 Recent DB Logs</h3>
@@ -580,10 +769,178 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= TAB 5: PARTY PAYMENT LEDGER ================= -->
+  <div id="view-party" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:0.98rem; color:var(--primary);">🏢 PARTY PAYMENT LEDGER</h3>
+          <div style="font-size:0.72rem; color:var(--muted);">Cash Out from Active/Pappa Shift + Party-Wise Hisaab</div>
+        </div>
+        <span id="party-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="stat-box">
+          <label>Aaj Ka Party Paid</label>
+          <div id="party-stat-today" class="stat-val c-amber">₹0</div>
+        </div>
+        <div class="stat-box" style="border-color: rgba(244, 63, 94, 0.4);">
+          <label style="color: var(--red);">Total Party Paid</label>
+          <div id="party-stat-total" class="stat-val c-red">₹0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Party Name</label>
+          <input type="text" id="party-name-input" list="party-name-suggestions" tabindex="30" placeholder="e.g. Cipla / Mahavir Pharma" autocomplete="off" />
+          <datalist id="party-name-suggestions"></datalist>
+        </div>
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Amount (₹ / Math: 500+200)</label>
+          <input type="text" id="party-amount-input" tabindex="31" placeholder="e.g. 1500" autocomplete="off" />
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:8px;">
+        <label>Note / Bill No. (Optional)</label>
+        <input type="text" id="party-note-input" tabindex="32" placeholder="Bill #123 / Cash Payment" autocomplete="off" />
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+        <input type="checkbox" id="party-sync-galla" checked tabindex="33" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <label for="party-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
+          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
+        </label>
+      </div>
+
+      <button id="btn-party-save" class="btn btn-red" tabindex="34" style="width:100%;" onclick="addPartyPayment()">✓ Save Party Cash Payment</button>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <h3 style="font-size:0.9rem;">📊 Party-Wise Total Summary</h3>
+        <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyReportWA()">📤 Share Party</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <input
+          type="text"
+          id="party-search-input"
+          placeholder="🔍 Filter by Party Name, Note, or Amount..."
+          oninput="renderPartyUI()"
+          style="background: #090d16; font-size: 0.85rem;"
+        />
+      </div>
+
+      <div id="party-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--primary); background:rgba(56, 189, 248, 0.1); border:1px solid rgba(56, 189, 248, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
+      <div id="party-summary-list">
+        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi party payment nahi hai.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <h3 style="font-size:0.9rem;">📜 Recent Party Payment Logs</h3>
+        <span id="party-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
+      </div>
+      <div id="party-logs-list">
+        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 6: PENDING UDHAAR / CHILLAR ================= -->
+  <div id="view-udhaar" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:0.98rem; color:var(--amber);">📝 PENDING UDHAAR / CHILLAR</h3>
+          <div style="font-size:0.72rem; color:var(--muted);">Clear karte hi Active/Pappa Shift me Cash IN ho jayega</div>
+        </div>
+        <span id="udhaar-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="stat-box">
+          <label>Pending Entries</label>
+          <div id="udhaar-stat-count" class="stat-val">0</div>
+        </div>
+        <div class="stat-box" style="border-color: rgba(245, 158, 11, 0.4);">
+          <label style="color: var(--amber);">Total Baki (To Receive)</label>
+          <div id="udhaar-stat-total" class="stat-val c-amber">₹0</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Customer / Party Name</label>
+          <input type="text" id="udhaar-name-input" tabindex="40" placeholder="e.g. Ramesh / Chillar" autocomplete="off" />
+        </div>
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Amount (₹)</label>
+          <input type="text" id="udhaar-amount-input" tabindex="41" placeholder="e.g. 150" autocomplete="off" />
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:10px;">
+        <label>Note (Optional)</label>
+        <input type="text" id="udhaar-note-input" tabindex="42" placeholder="Dawa baki / Chillar" autocomplete="off" />
+      </div>
+      <button id="btn-udhaar-save" class="btn btn-amber" tabindex="43" style="width:100%;" onclick="addUdhaar()">+ Add Pending Udhaar</button>
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <h3 style="font-size:0.9rem;">🔔 Pending Udhaar List</h3>
+        <button class="btn btn-wa btn-sm" tabindex="-1" onclick="shareUdhaarReportWA()">📤 Share List</button>
+      </div>
+      <div id="udhaar-list">
+        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Koi pending udhaar nahi hai.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DENOMINATION CHECK-OUT MODAL ================= -->
+<div id="checkout-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <h3 style="font-size:1rem; color:var(--primary);">🧮 Counter Check-Out</h3>
+      <button class="btn btn-sm" onclick="closeCheckoutModal()">✕</button>
+    </div>
+    <div style="background:#0b1120; border:1px solid var(--card-border); border-radius:8px; padding:10px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">EXPECTED GALLA CASH:</span>
+      <strong id="co-expected-val" class="c-primary" style="font-size:1.1rem;">₹0</strong>
+    </div>
+
+    <label style="display:block; margin-bottom:6px;">Notes & Coins Count (Optional)</label>
+    <div class="denom-row"><span class="denom-label">₹500 ×</span><input type="number" id="den-500" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-500" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">₹200 ×</span><input type="number" id="den-200" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-200" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">₹100 ×</span><input type="number" id="den-100" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-100" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">₹50 ×</span><input type="number" id="den-50" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-50" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">₹20 ×</span><input type="number" id="den-20" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-20" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">₹10 ×</span><input type="number" id="den-10" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-10" class="denom-sub">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">Coins ₹</span><input type="number" id="den-coins" class="denom-input" placeholder="0" oninput="recalcDenom()" /><span id="sub-coins" class="denom-sub">₹0</span></div>
+
+    <div class="input-group" style="margin-top:10px; margin-bottom:8px;">
+      <label>Physical Counted Cash (₹)</label>
+      <input type="number" id="co-actual-input" style="font-size:1.1rem; font-weight:800; color:var(--green);" oninput="updateCheckoutDiff()" />
+    </div>
+
+    <div id="co-diff-display" style="text-align:center; font-size:0.82rem; font-weight:700; margin-bottom:12px; padding:6px; border-radius:6px; background:#0b1120;">
+      Matched Exact
+    </div>
+
+    <div class="grid-2">
+      <button class="btn" onclick="closeCheckoutModal()">Cancel</button>
+      <button class="btn btn-red" onclick="confirmEndShift()">✓ Close Shift</button>
+    </div>
+  </div>
 </div>
 
 <script>
-  // Live Ledger Data branch setup (Deployment trigger nahi hone dega)
   const DATA_BRANCH = 'data';
 
   function safeBase64Decode(str) {
@@ -618,7 +975,6 @@
     return btoa(binary);
   }
 
-  // Silent Auto-Copy to Clipboard Helper
   function copyTextSilently(text) {
     if (!text) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -686,47 +1042,102 @@
 
   let appState = {
     currentShift: null,
+    pappaMode: false,
+    pappaShift: { entries: [] },
     history: [],
-    atulChai: {
-      rate: 10,
-      logs: [],
-      empLogs: []
-    },
-    dbLedger: {
-      defaultCoin: 2,
-      logs: []
-    }
+    atulChai: { rate: 10, logs: [], empLogs: [] },
+    dbLedger: { defaultCoin: 2, logs: [] },
+    partyPayments: { logs: [] },
+    udhaarList: []
   };
   let fileSha = null;
   let isSyncing = false;
   let pendingPush = false;
   let activeTab = 'active';
+  let currentTxMode = 'CASH';
+  let lastDeletedEntry = null;
+  let undoTimer = null;
 
   function ensureChaiState() {
-    if (!appState.atulChai) {
-      appState.atulChai = { rate: 10, logs: [], empLogs: [] };
-    }
-    if (typeof appState.atulChai.rate !== 'number' || appState.atulChai.rate <= 0) {
-      appState.atulChai.rate = 10;
-    }
-    if (!Array.isArray(appState.atulChai.logs)) {
-      appState.atulChai.logs = [];
-    }
-    if (!Array.isArray(appState.atulChai.empLogs)) {
-      appState.atulChai.empLogs = [];
-    }
+    if (!appState.atulChai) appState.atulChai = { rate: 10, logs: [], empLogs: [] };
+    if (typeof appState.atulChai.rate !== 'number' || appState.atulChai.rate <= 0) appState.atulChai.rate = 10;
+    if (!Array.isArray(appState.atulChai.logs)) appState.atulChai.logs = [];
+    if (!Array.isArray(appState.atulChai.empLogs)) appState.atulChai.empLogs = [];
   }
 
   function ensureDbState() {
-    if (!appState.dbLedger) {
-      appState.dbLedger = { defaultCoin: 2, logs: [] };
+    if (!appState.dbLedger) appState.dbLedger = { defaultCoin: 2, logs: [] };
+    if (typeof appState.dbLedger.defaultCoin !== 'number' || appState.dbLedger.defaultCoin <= 0) appState.dbLedger.defaultCoin = 2;
+    if (!Array.isArray(appState.dbLedger.logs)) appState.dbLedger.logs = [];
+  }
+
+  function ensurePartyState() {
+    if (!appState.partyPayments) appState.partyPayments = { logs: [] };
+    if (!Array.isArray(appState.partyPayments.logs)) appState.partyPayments.logs = [];
+  }
+
+  function ensureUdhaarState() {
+    if (!Array.isArray(appState.udhaarList)) appState.udhaarList = [];
+  }
+
+  function ensurePappaState() {
+    if (typeof appState.pappaMode !== 'boolean') appState.pappaMode = false;
+    if (!appState.pappaShift || !Array.isArray(appState.pappaShift.entries)) {
+      appState.pappaShift = { entries: [] };
     }
-    if (typeof appState.dbLedger.defaultCoin !== 'number' || appState.dbLedger.defaultCoin <= 0) {
-      appState.dbLedger.defaultCoin = 2;
+  }
+
+  function getTargetShift() {
+    ensurePappaState();
+    if (appState.currentShift && appState.currentShift.status === 'ACTIVE') {
+      return { target: appState.currentShift, isPappa: false };
     }
-    if (!Array.isArray(appState.dbLedger.logs)) {
-      appState.dbLedger.logs = [];
+    if (appState.pappaMode) {
+      return { target: appState.pappaShift, isPappa: true };
     }
+    return { target: null, isPappa: false };
+  }
+
+  function togglePappaMode(isOn) {
+    ensurePappaState();
+    appState.pappaMode = Boolean(isOn);
+    persistLocalState();
+    renderUI();
+    renderDbUI();
+    renderPartyUI();
+    renderUdhaarUI();
+    pushToGitHub();
+  }
+
+  function clearPappaShift() {
+    ensurePappaState();
+    if (appState.pappaShift.entries.length === 0) return;
+    if (!confirm("Kya aap Pappa Shift ke saare logs clear karna chahte hain?")) return;
+    appState.pappaShift.entries = [];
+    persistLocalState();
+    renderUI();
+    pushToGitHub();
+  }
+
+  function sharePappaShiftWA() {
+    ensurePappaState();
+    const entries = appState.pappaShift.entries || [];
+    let tin = 0, tout = 0;
+    entries.forEach(e => {
+      if (e.mode === 'UPI') return;
+      if (e.type === 'IN') tin += e.amount;
+      else tout += e.amount;
+    });
+    let msg = `👨 *PAPPA SHIFT LOG REPORT*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `📈 *Cash IN:* ₹${tin}\n📉 *Cash OUT:* ₹${tout}\n⚖️ *Net:* ${tin - tout >= 0 ? '+' : ''}₹${tin - tout}\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    if (entries.length === 0) msg += `_No entries._\n`;
+    else entries.forEach((e, i) => {
+      const sign = e.type === 'IN' ? '+₹' : '-₹';
+      const mTag = e.mode === 'UPI' ? ` [UPI${e.bank ? ' • ' + e.bank : ''}]` : '';
+      msg += `${i + 1}. [${e.timestamp.split(', ')[1] || e.timestamp}] ${e.desc}${mTag} ➔ *${sign}${e.amount}*\n`;
+    });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function getConfig() {
@@ -743,7 +1154,6 @@
     localStorage.setItem('gl_repo', document.getElementById('cfg-repo').value.trim());
     localStorage.setItem('gl_token', document.getElementById('cfg-token').value.trim());
     localStorage.setItem('gl_pass', document.getElementById('cfg-pass').value.trim());
-
     toggleConfig();
     syncWithGitHub(true);
   }
@@ -762,35 +1172,27 @@
 
   function switchTab(tab) {
     activeTab = tab;
-    document.getElementById('view-active').classList.add('hidden');
-    document.getElementById('view-history').classList.add('hidden');
-    document.getElementById('view-chai').classList.add('hidden');
-    document.getElementById('view-db').classList.add('hidden');
+    ['active', 'history', 'chai', 'db', 'party', 'udhaar'].forEach(t => {
+      document.getElementById(`view-${t}`).classList.add('hidden');
+      document.getElementById(`tab-${t}-btn`).classList.remove('active');
+    });
 
-    document.getElementById('tab-active-btn').classList.remove('active');
-    document.getElementById('tab-history-btn').classList.remove('active');
-    document.getElementById('tab-chai-btn').classList.remove('active');
-    document.getElementById('tab-db-btn').classList.remove('active');
+    document.getElementById(`view-${tab}`).classList.remove('hidden');
+    document.getElementById(`tab-${tab}-btn`).classList.add('active');
 
-    if (tab === 'active') {
-      document.getElementById('view-active').classList.remove('hidden');
-      document.getElementById('tab-active-btn').classList.add('active');
-    } else if (tab === 'history') {
-      document.getElementById('view-history').classList.remove('hidden');
-      document.getElementById('tab-history-btn').classList.add('active');
+    if (tab === 'history') {
       renderHistory();
-      setTimeout(() => {
-        const sInput = document.getElementById('history-search-input');
-        if (sInput) sInput.focus();
-      }, 100);
+      setTimeout(() => { const el = document.getElementById('history-search-input'); if (el) el.focus(); }, 100);
     } else if (tab === 'chai') {
-      document.getElementById('view-chai').classList.remove('hidden');
-      document.getElementById('tab-chai-btn').classList.add('active');
       renderChaiUI();
     } else if (tab === 'db') {
-      document.getElementById('view-db').classList.remove('hidden');
-      document.getElementById('tab-db-btn').classList.add('active');
       renderDbUI();
+    } else if (tab === 'party') {
+      renderPartyUI();
+      setTimeout(() => { const el = document.getElementById('party-name-input'); if (el) el.focus(); }, 100);
+    } else if (tab === 'udhaar') {
+      renderUdhaarUI();
+      setTimeout(() => { const el = document.getElementById('udhaar-name-input'); if (el) el.focus(); }, 100);
     }
   }
 
@@ -804,23 +1206,28 @@
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
+  function getTimestampTag() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yy = String(d.getFullYear()).slice(-2);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    return `${dd}${mm}${yy}${hh}${mi}${ss}`;
+  }
+
   function getItemIsoDate(item) {
     if (item && typeof item.id === 'number') {
       const dt = new Date(item.id);
       if (!isNaN(dt.getTime())) {
-        const y = dt.getFullYear();
-        const m = String(dt.getMonth() + 1).padStart(2, '0');
-        const d = String(dt.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
     }
     if (item && item.dayKey) {
       const parsed = new Date(item.dayKey);
       if (!isNaN(parsed.getTime())) {
-        const y = parsed.getFullYear();
-        const m = String(parsed.getMonth() + 1).padStart(2, '0');
-        const d = String(parsed.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
       }
     }
     return '';
@@ -830,8 +1237,7 @@
     if (!isoStr) return '';
     const parts = isoStr.split('-');
     if (parts.length !== 3) return isoStr;
-    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    return formatDayKey(dt);
+    return formatDayKey(new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
   }
 
   function evaluateMathInput(val) {
@@ -840,12 +1246,39 @@
     try {
       if (sanitized && /^[\d+\-*/.]+$/.test(sanitized)) {
         const res = Function(`"use strict"; return (${sanitized})`)();
-        if (!isNaN(res) && isFinite(res)) {
-          return Math.round(res * 100) / 100;
-        }
+        if (!isNaN(res) && isFinite(res)) return Math.round(res * 100) / 100;
       }
     } catch (e) {}
     return val;
+  }
+
+  function setTxMode(mode) {
+    currentTxMode = mode;
+    const cashBtn = document.getElementById('mode-cash-btn');
+    const upiBtn = document.getElementById('mode-upi-btn');
+    const bankContainer = document.getElementById('upi-bank-container');
+    if (mode === 'UPI') {
+      cashBtn.className = 'mode-pill';
+      upiBtn.className = 'mode-pill active-upi';
+      if (bankContainer) bankContainer.classList.remove('hidden');
+    } else {
+      cashBtn.className = 'mode-pill active-cash';
+      upiBtn.className = 'mode-pill';
+      if (bankContainer) bankContainer.classList.add('hidden');
+    }
+  }
+
+  function onUpiBankChange() {
+    const sel = document.getElementById('tx-upi-bank');
+    const wrap = document.getElementById('upi-bank-custom-wrap');
+    if (!sel || !wrap) return;
+    if (sel.value === 'OTHER') {
+      wrap.classList.remove('hidden');
+      const customInp = document.getElementById('tx-upi-bank-custom');
+      if (customInp) customInp.focus();
+    } else {
+      wrap.classList.add('hidden');
+    }
   }
 
   function setupInputHandlers() {
@@ -860,87 +1293,71 @@
     const chaiPayNoteInput = document.getElementById('chai-pay-note');
     const customDbInput = document.getElementById('custom-db-amount');
 
+    const partyNameInput = document.getElementById('party-name-input');
+    const partyAmtInput = document.getElementById('party-amount-input');
+    const partyNoteInput = document.getElementById('party-note-input');
+
+    const udhaarNameInput = document.getElementById('udhaar-name-input');
+    const udhaarAmtInput = document.getElementById('udhaar-amount-input');
+    const udhaarNoteInput = document.getElementById('udhaar-note-input');
+
     amtInput.addEventListener('blur', () => {
       const calc = evaluateMathInput(amtInput.value);
       if (calc !== '') amtInput.value = calc;
     });
-
     amtInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        amtInput.value = evaluateMathInput(amtInput.value);
-        descInput.focus();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); amtInput.value = evaluateMathInput(amtInput.value); descInput.focus(); }
     });
-
     descInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addTransaction();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); addTransaction(); }
     });
-
     saveBtn.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab' && !e.shiftKey) {
-        e.preventDefault();
-        typeSelect.focus();
-      }
+      if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); typeSelect.focus(); }
     });
-
     typeSelect.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab' && e.shiftKey) {
-        e.preventDefault();
-        saveBtn.focus();
-      }
+      if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); saveBtn.focus(); }
     });
 
     customCupsInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addCustomChai();
-        customCupsInput.blur();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); addCustomChai(); customCupsInput.blur(); }
     });
-
     if (customEmpInput) {
       customEmpInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          giveCustomEmployeeChai();
-          customEmpInput.blur();
-        }
+        if (e.key === 'Enter') { e.preventDefault(); giveCustomEmployeeChai(); customEmpInput.blur(); }
       });
     }
-
     chaiPayAmtInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        chaiPayNoteInput.focus();
-        chaiPayNoteInput.select();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); chaiPayNoteInput.focus(); chaiPayNoteInput.select(); }
     });
-
     chaiPayNoteInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        payAtulChai();
-        chaiPayNoteInput.blur();
-      }
+      if (e.key === 'Enter') { e.preventDefault(); payAtulChai(); chaiPayNoteInput.blur(); }
+    });
+    customDbInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); customDbInput.blur(); }
     });
 
-    customDbInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addCustomDb();
-        customDbInput.blur();
-      }
-    });
+    if (partyNameInput && partyAmtInput && partyNoteInput) {
+      partyNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.focus(); } });
+      partyAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(partyAmtInput.value); if (calc !== '') partyAmtInput.value = calc; });
+      partyAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.value = evaluateMathInput(partyAmtInput.value); partyNoteInput.focus(); } });
+      partyNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPartyPayment(); } });
+    }
+
+    if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput) {
+      udhaarNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); udhaarAmtInput.focus(); } });
+      udhaarAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); udhaarNoteInput.focus(); } });
+      udhaarNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addUdhaar(); } });
+    }
 
     window.addEventListener('keydown', (e) => {
       const activeEl = document.activeElement;
       const isInputActive = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
 
       if (e.key === 'Escape') {
+        if (!document.getElementById('checkout-modal').classList.contains('hidden')) {
+          closeCheckoutModal();
+          return;
+        }
         if (isInputActive) activeEl.blur();
         return;
       }
@@ -949,119 +1366,60 @@
 
       const key = e.key.toLowerCase();
 
-      if (key === 'a') {
-        e.preventDefault();
-        switchTab('active');
-        return;
-      }
-      if (key === 'h') {
-        e.preventDefault();
-        switchTab('history');
-        return;
-      }
+      if (key === 'a') { e.preventDefault(); switchTab('active'); return; }
+      if (key === 'h') { e.preventDefault(); switchTab('history'); return; }
       if (key === 'c') {
         e.preventDefault();
-        if (activeTab === 'db') {
-          customDbInput.focus();
-        } else if (activeTab !== 'chai') {
-          switchTab('chai');
-        } else {
-          customCupsInput.focus();
-        }
+        if (activeTab === 'db') customDbInput.focus();
+        else if (activeTab !== 'chai') switchTab('chai');
+        else customCupsInput.focus();
         return;
       }
       if (key === 'd') {
         e.preventDefault();
-        if (activeTab !== 'db') {
-          switchTab('db');
-        } else {
-          addDbDefaultQuick();
-        }
+        if (activeTab !== 'db') switchTab('db');
+        else addDbDefaultQuick();
         return;
       }
+      if (key === 'p' && activeTab !== 'chai') { e.preventDefault(); switchTab('party'); return; }
+      if (key === 'u' && activeTab !== 'chai') { e.preventDefault(); switchTab('udhaar'); return; }
 
       if (activeTab === 'chai') {
-        if (key === '1') {
-          e.preventDefault();
-          addChaiCups(1);
-        } else if (key === '2') {
-          e.preventDefault();
-          addChaiCups(2);
-        } else if (key === '3') {
-          e.preventDefault();
-          addChaiCups(3);
-        } else if (key === 'g') {
-          e.preventDefault();
-          giveEmployeeChai('Gaurav');
-        } else if (key === 'u') {
-          e.preventDefault();
-          giveEmployeeChai('Pandurang');
-        } else if (key === 'e') {
-          e.preventDefault();
-          giveEmployeeChai('Employee');
-        } else if (key === 'p') {
-          e.preventDefault();
-          chaiPayAmtInput.focus();
-        } else if (key === 'r') {
-          e.preventDefault();
-          setChaiRate();
-        }
+        if (key === '1') { e.preventDefault(); addChaiCups(1); }
+        else if (key === '2') { e.preventDefault(); addChaiCups(2); }
+        else if (key === '3') { e.preventDefault(); addChaiCups(3); }
+        else if (key === 'g') { e.preventDefault(); giveEmployeeChai('Gaurav'); }
+        else if (key === 'u') { e.preventDefault(); giveEmployeeChai('Pandurang'); }
+        else if (key === 'r') { e.preventDefault(); giveEmployeeChai('Ravi'); }
+        else if (key === 'p') { e.preventDefault(); chaiPayAmtInput.focus(); }
+        else if (key === 't') { e.preventDefault(); setChaiRate(); }
         return;
       }
 
       if (activeTab === 'db') {
-        if (key === '1') {
-          e.preventDefault();
-          addDbEntry(1);
-        } else if (key === '2') {
-          e.preventDefault();
-          addDbEntry(2);
-        } else if (key === '5') {
-          e.preventDefault();
-          addDbEntry(5);
-        } else if (key === '0') {
-          e.preventDefault();
-          addDbEntry(10);
-        } else if (key === 's') {
-          e.preventDefault();
-          setDbDefaultCoin();
-        }
+        if (key === '1') { e.preventDefault(); addDbEntry(1); }
+        else if (key === '2') { e.preventDefault(); addDbEntry(2); }
+        else if (key === '5') { e.preventDefault(); addDbEntry(5); }
+        else if (key === '0') { e.preventDefault(); addDbEntry(10); }
+        else if (key === 's') { e.preventDefault(); setDbDefaultCoin(); }
         return;
       }
 
-      if (activeTab === 'active' && appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-        if (e.key === '+' || e.key === '=') {
-          e.preventDefault();
-          typeSelect.value = 'IN';
-          amtInput.focus();
-          return;
-        }
-        if (e.key === '-' || e.key === '_') {
-          e.preventDefault();
-          typeSelect.value = 'OUT';
-          amtInput.focus();
-          return;
-        }
-        if (key === 'm') {
-          e.preventDefault();
-          amtInput.focus();
-          return;
-        }
+      const { target } = getTargetShift();
+      if (activeTab === 'active' && target) {
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); typeSelect.value = 'IN'; amtInput.focus(); return; }
+        if (e.key === '-' || e.key === '_') { e.preventDefault(); typeSelect.value = 'OUT'; amtInput.focus(); return; }
+        if (key === 'm') { e.preventDefault(); amtInput.focus(); return; }
       }
 
       if (key === 'i') {
         e.preventDefault();
         switchTab('active');
-        if (!appState.currentShift || appState.currentShift.status !== 'ACTIVE') {
-          startShift();
-        } else {
-          amtInput.focus();
-        }
+        if (!appState.currentShift || appState.currentShift.status !== 'ACTIVE') startShift();
+        else amtInput.focus();
       } else if (key === 'o') {
         e.preventDefault();
-        if (appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-          endShiftPrompt();
-        }
+        if (appState.currentShift && appState.currentShift.status === 'ACTIVE') openCheckoutModal();
       }
     });
   }
@@ -1076,12 +1434,17 @@
       if (raw) {
         appState = JSON.parse(raw);
         if (!appState.history) appState.history = [];
+        ensurePappaState();
         ensureChaiState();
         ensureDbState();
+        ensurePartyState();
+        ensureUdhaarState();
         renderUI();
         renderHistory();
         renderChaiUI();
         renderDbUI();
+        renderPartyUI();
+        renderUdhaarUI();
       }
     } catch (e) {}
   }
@@ -1092,10 +1455,7 @@
     try {
       const res = await fetch(url, {
         cache: 'no-store',
-        headers: {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Accept': 'application/vnd.github.v3+json'
-        }
+        headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
       });
       if (res.status === 200) {
         const json = await res.json();
@@ -1122,10 +1482,7 @@
     try {
       const res = await fetch(url, {
         cache: 'no-store',
-        headers: {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Accept': 'application/vnd.github.v3+json'
-        }
+        headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
       });
 
       if (res.status === 200) {
@@ -1133,15 +1490,11 @@
         fileSha = json.sha;
         rawBase64Content = json.content || '';
 
-        // 1MB+ File Fallback: GitHub Contents API omits content above 1MB; fetch via Git Blobs API
         if (!rawBase64Content.trim() && json.sha) {
           const blobUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/git/blobs/${json.sha}`;
           const blobRes = await fetch(blobUrl, {
             cache: 'no-store',
-            headers: {
-              'Authorization': `Bearer ${cfg.token}`,
-              'Accept': 'application/vnd.github.v3+json'
-            }
+            headers: { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github.v3+json' }
           });
           if (!blobRes.ok) {
             document.getElementById('sync-status').textContent = `Blob Sync Error (${blobRes.status})`;
@@ -1158,12 +1511,10 @@
         return;
       }
     } catch (netErr) {
-      console.error(netErr);
       document.getElementById('sync-status').textContent = 'Offline / Network Error';
       return;
     }
 
-    // Skip overwriting if a local push started while we were fetching
     if (isSyncing || pendingPush) return;
 
     try {
@@ -1171,16 +1522,20 @@
       const decrypted = await CryptoEngine.decrypt(decodedContent, cfg.pass);
       appState = JSON.parse(decrypted);
       if (!appState.history) appState.history = [];
+      ensurePappaState();
       ensureChaiState();
       ensureDbState();
+      ensurePartyState();
+      ensureUdhaarState();
       persistLocalState();
       document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
       renderUI();
       renderHistory();
       renderChaiUI();
       renderDbUI();
+      renderPartyUI();
+      renderUdhaarUI();
     } catch (decErr) {
-      console.error(decErr);
       document.getElementById('sync-status').textContent = 'Passphrase Incorrect';
     }
   }
@@ -1189,7 +1544,6 @@
     const cfg = getConfig();
     if (!cfg.token || !cfg.pass) return false;
 
-    // Queue rapid/concurrent saves so they never collide
     if (isSyncing && retryCount === 0) {
       pendingPush = true;
       return true;
@@ -1199,10 +1553,7 @@
     pendingPush = false;
     document.getElementById('sync-status').textContent = retryCount > 0 ? `Retrying (${retryCount}/4)...` : '⚡ Instant saving...';
 
-    // Use cached fileSha directly for instant PUT; only fetch if missing
-    if (!fileSha) {
-      await fetchLatestSha();
-    }
+    if (!fileSha) await fetchLatestSha();
     const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/data.json`;
     
     try {
@@ -1218,10 +1569,7 @@
 
       const res = await fetch(url, {
         method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${cfg.token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Authorization': `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
@@ -1229,9 +1577,7 @@
         const data = await res.json();
         fileSha = data.content.sha;
         isSyncing = false;
-        if (pendingPush) {
-          return pushToGitHub(0);
-        }
+        if (pendingPush) return pushToGitHub(0);
         document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
         return true;
       } else if (res.status === 409 && retryCount < 4) {
@@ -1254,16 +1600,398 @@
     }
   }
 
+  // ==================== EXPORT CSV & JSON BACKUP ====================
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadJSONBackup() {
+    const filename = `Galla_Backup_${getTimestampTag()}.json`;
+    downloadFile(filename, JSON.stringify(appState, null, 2), 'application/json');
+  }
+
+  function exportToCSV() {
+    const rows = [['Section', 'Date/Time', 'Type/Party', 'Mode', 'Amount (INR)', 'Note/Description']];
+    if (appState.currentShift && appState.currentShift.entries) {
+      appState.currentShift.entries.forEach(e => {
+        const modeStr = e.mode === 'UPI' && e.bank ? `UPI (${e.bank})` : (e.mode || 'CASH');
+        rows.push(['Active Shift', e.timestamp, e.type, modeStr, e.amount, e.desc]);
+      });
+    }
+    ensurePappaState();
+    appState.pappaShift.entries.forEach(e => {
+      const modeStr = e.mode === 'UPI' && e.bank ? `UPI (${e.bank})` : (e.mode || 'CASH');
+      rows.push(['Pappa Shift', e.timestamp, e.type, modeStr, e.amount, e.desc]);
+    });
+    (appState.history || []).forEach(s => {
+      rows.push(['Shift Summary', `${s.checkinTime} -> ${s.checkoutTime || 'Closed'}`, 'SHIFT', 'CASH', s.actualCashCounted ?? s.expectedCash, `Open:${s.openingCash || 0} In:${s.totalIn || 0} Out:${s.totalOut || 0}`]);
+      (s.entries || []).forEach(e => {
+        const modeStr = e.mode === 'UPI' && e.bank ? `UPI (${e.bank})` : (e.mode || 'CASH');
+        rows.push(['Shift Entry', e.timestamp, e.type, modeStr, e.amount, e.desc]);
+      });
+    });
+    ensurePartyState();
+    appState.partyPayments.logs.forEach(p => {
+      rows.push(['Party Payment', p.timestamp, p.party, 'CASH', p.amount, p.note || '']);
+    });
+    ensureChaiState();
+    appState.atulChai.logs.forEach(c => {
+      rows.push(['Atul Chai', c.timestamp, c.kind, 'CASH', c.amount, c.kind === 'CHAI' ? `${c.cups} cups` : c.note]);
+    });
+    ensureDbState();
+    appState.dbLedger.logs.forEach(d => {
+      rows.push(['DB', d.timestamp, 'OUT', 'CASH', d.amount, 'Daan Bhikari']);
+    });
+
+    const csvStr = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    downloadFile(`Galla_Ledger_${getTimestampTag()}.csv`, csvStr, 'text/csv;charset=utf-8;');
+  }
+
+  // ==================== UDHAAR / CHILLAR FUNCTIONS ====================
+  function addUdhaar() {
+    ensureUdhaarState();
+    const nameInp = document.getElementById('udhaar-name-input');
+    const amtInp = document.getElementById('udhaar-amount-input');
+    const noteInp = document.getElementById('udhaar-note-input');
+
+    const name = nameInp.value.trim();
+    const amount = parseFloat(evaluateMathInput(amtInp.value));
+    const note = noteInp.value.trim() || 'Pending Udhaar';
+
+    if (!name || !amount || amount <= 0) {
+      alert("Kripya Customer/Party Name aur valid Amount enter karein!");
+      return;
+    }
+
+    const now = new Date();
+    appState.udhaarList.unshift({
+      id: Date.now(),
+      name,
+      amount,
+      note,
+      timestamp: formatDateTime(now)
+    });
+
+    nameInp.value = '';
+    amtInp.value = '';
+    noteInp.value = '';
+    persistLocalState();
+    renderUdhaarUI();
+    pushToGitHub();
+    nameInp.focus();
+  }
+
+  function clearUdhaarAsCashIn(id) {
+    ensureUdhaarState();
+    const item = appState.udhaarList.find(u => u.id === id);
+    if (!item) return;
+
+    const now = formatDateTime();
+    const { target } = getTargetShift();
+    if (target) {
+      target.entries.unshift({
+        id: Date.now(),
+        type: 'IN',
+        mode: 'CASH',
+        amount: item.amount,
+        desc: `Udhaar Clear: ${item.name}${item.note && item.note !== 'Pending Udhaar' ? ' (' + item.note + ')' : ''}`,
+        timestamp: now
+      });
+      renderUI();
+    }
+
+    appState.udhaarList = appState.udhaarList.filter(u => u.id !== id);
+    persistLocalState();
+    renderUdhaarUI();
+    pushToGitHub();
+  }
+
+  function deleteUdhaar(id) {
+    if (!confirm("Kya aap is Udhaar entry ko delete karna chahte hain?")) return;
+    ensureUdhaarState();
+    appState.udhaarList = appState.udhaarList.filter(u => u.id !== id);
+    persistLocalState();
+    renderUdhaarUI();
+    pushToGitHub();
+  }
+
+  function renderUdhaarUI() {
+    ensureUdhaarState();
+    const list = appState.udhaarList;
+    let total = 0;
+    list.forEach(u => total += u.amount);
+
+    document.getElementById('udhaar-stat-count').textContent = `${list.length}`;
+    document.getElementById('udhaar-stat-total').textContent = `₹${total}`;
+    document.getElementById('udhaar-total-badge').textContent = `₹${total}`;
+
+    const shiftBadge = document.getElementById('udhaar-shift-indicator');
+    if (shiftBadge) {
+      const { target, isPappa } = getTargetShift();
+      if (target) {
+        shiftBadge.textContent = isPappa ? '● PAPPA SHIFT ON' : '● AUTO CASH IN ON';
+        shiftBadge.className = isPappa ? 'badge badge-amber' : 'badge badge-active';
+      } else {
+        shiftBadge.textContent = 'SHIFT INACTIVE';
+        shiftBadge.className = 'badge badge-closed';
+      }
+    }
+
+    const listEl = document.getElementById('udhaar-list');
+    if (list.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Koi pending udhaar nahi hai.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = list.map(u => `
+      <div class="log-item">
+        <div>
+          <div class="log-desc">📝 ${u.name}</div>
+          <div class="log-meta">${u.timestamp} • ${u.note}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-weight:800; font-size:0.9rem;" class="c-amber">₹${u.amount}</span>
+          <button class="btn btn-green btn-sm" style="padding:4px 8px; font-size:0.7rem;" onclick="clearUdhaarAsCashIn(${u.id})">✓ Clear</button>
+          <button class="btn btn-sm" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteUdhaar(${u.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function shareUdhaarReportWA() {
+    ensureUdhaarState();
+    let total = 0;
+    appState.udhaarList.forEach(u => total += u.amount);
+    let msg = `📝 *PENDING UDHAAR LIST*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    if (appState.udhaarList.length === 0) msg += `_No pending udhaar._\n`;
+    else appState.udhaarList.forEach((u, i) => { msg += `${i + 1}. ${u.name} (${u.note}) ➔ *₹${u.amount}*\n`; });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n📌 *Total Baki:* *₹${total}*`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  // ==================== PARTY PAYMENT FUNCTIONS ====================
+  function addPartyPayment() {
+    ensurePartyState();
+    const nameInp = document.getElementById('party-name-input');
+    const amtInp = document.getElementById('party-amount-input');
+    const noteInp = document.getElementById('party-note-input');
+    const syncGallaEl = document.getElementById('party-sync-galla');
+
+    const partyName = nameInp.value.trim();
+    const amount = parseFloat(evaluateMathInput(amtInp.value));
+    const note = noteInp.value.trim() || 'Cash Payment';
+    const syncGalla = syncGallaEl ? syncGallaEl.checked : true;
+
+    if (!partyName || !amount || amount <= 0) {
+      alert("Kripya Party Name aur valid Amount enter karein!");
+      return;
+    }
+
+    const now = new Date();
+    const ts = formatDateTime(now);
+    const dayKey = formatDayKey(now);
+    const entryId = Date.now();
+
+    appState.partyPayments.logs.unshift({
+      id: entryId,
+      party: partyName,
+      amount: amount,
+      note: note,
+      dayKey: dayKey,
+      timestamp: ts
+    });
+
+    const { target } = getTargetShift();
+    if (syncGalla && target) {
+      target.entries.unshift({
+        id: entryId + 1,
+        type: 'OUT',
+        mode: 'CASH',
+        amount: amount,
+        desc: `Party: ${partyName}${note && note !== 'Cash Payment' ? ' (' + note + ')' : ''}`,
+        timestamp: ts
+      });
+      renderUI();
+    }
+
+    nameInp.value = '';
+    amtInp.value = '';
+    noteInp.value = '';
+
+    persistLocalState();
+    renderPartyUI();
+    pushToGitHub();
+    nameInp.focus();
+  }
+
+  function deletePartyLog(id) {
+    if (!confirm("Kya aap is Party Payment entry ko delete karna chahte hain?")) return;
+    ensurePartyState();
+    appState.partyPayments.logs = appState.partyPayments.logs.filter(item => item.id !== id);
+    persistLocalState();
+    renderPartyUI();
+    pushToGitHub();
+  }
+
+  function renderPartyUI() {
+    ensurePartyState();
+    const logs = appState.partyPayments.logs;
+    const todayKey = formatDayKey(new Date());
+    const searchInput = document.getElementById('party-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    let overallTotal = 0;
+    let todayTotal = 0;
+    const allPartiesSet = new Set();
+
+    logs.forEach(item => {
+      overallTotal += item.amount;
+      if (item.dayKey === todayKey) todayTotal += item.amount;
+      if (item.party) allPartiesSet.add(item.party);
+    });
+
+    document.getElementById('party-stat-today').textContent = `₹${todayTotal}`;
+    document.getElementById('party-stat-total').textContent = `₹${overallTotal}`;
+    document.getElementById('party-total-badge').textContent = `₹${overallTotal}`;
+
+    const datalist = document.getElementById('party-name-suggestions');
+    if (datalist) datalist.innerHTML = Array.from(allPartiesSet).map(p => `<option value="${p}"></option>`).join('');
+
+    const shiftBadge = document.getElementById('party-shift-indicator');
+    if (shiftBadge) {
+      const { target, isPappa } = getTargetShift();
+      if (target) {
+        shiftBadge.textContent = isPappa ? '● PAPPA SHIFT ON' : '● AUTO CASH OUT ON';
+        shiftBadge.className = isPappa ? 'badge badge-amber' : 'badge badge-active';
+      } else {
+        shiftBadge.textContent = 'SHIFT INACTIVE';
+        shiftBadge.className = 'badge badge-closed';
+      }
+    }
+
+    const filteredLogs = query
+      ? logs.filter(item =>
+          (item.party && item.party.toLowerCase().includes(query)) ||
+          (item.note && item.note.toLowerCase().includes(query)) ||
+          (item.amount && item.amount.toString().includes(query))
+        )
+      : logs;
+
+    const filterBanner = document.getElementById('party-filter-banner');
+    let filteredSum = 0;
+    const partyMap = {};
+
+    filteredLogs.forEach(item => {
+      filteredSum += item.amount;
+      const pName = item.party || 'Unknown Party';
+      if (!partyMap[pName]) partyMap[pName] = { count: 0, amount: 0 };
+      partyMap[pName].count += 1;
+      partyMap[pName].amount += item.amount;
+    });
+
+    if (filterBanner) {
+      if (query) {
+        filterBanner.classList.remove('hidden');
+        filterBanner.textContent = `Filtered "${query}": ${filteredLogs.length} payments | Total Paid: ₹${filteredSum}`;
+      } else {
+        filterBanner.classList.add('hidden');
+      }
+    }
+
+    const summaryEl = document.getElementById('party-summary-list');
+    const partyNames = Object.keys(partyMap);
+    if (partyNames.length === 0) {
+      summaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${query ? 'Koi party match nahi hui.' : 'Abhi tak koi party payment nahi hai.'}</div>`;
+    } else {
+      summaryEl.innerHTML = partyNames.map(pName => {
+        const d = partyMap[pName];
+        return `
+          <div class="day-pill">
+            <span style="font-weight:700; color:var(--text);">🏢 ${highlightText(pName, query)}</span>
+            <span>
+              <span class="badge badge-primary" style="margin-right:6px;">${d.count}x</span>
+              <strong class="c-red">₹${d.amount}</strong>
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const logsEl = document.getElementById('party-logs-list');
+    document.getElementById('party-log-count').textContent = `${filteredLogs.length} logs`;
+
+    if (filteredLogs.length === 0) {
+      logsEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>`;
+      return;
+    }
+
+    logsEl.innerHTML = filteredLogs.map(item => `
+      <div class="log-item">
+        <div>
+          <div class="log-desc">🏢 ${highlightText(item.party, query)}</div>
+          <div class="log-meta">${item.timestamp} • ${highlightText(item.note || 'Cash Payment', query)}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-weight:800; font-size:0.9rem;" class="c-red">-₹${highlightText(item.amount, query)}</span>
+          <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deletePartyLog(${item.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function sharePartyReportWA() {
+    ensurePartyState();
+    const searchInput = document.getElementById('party-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const logs = query
+      ? appState.partyPayments.logs.filter(item =>
+          (item.party && item.party.toLowerCase().includes(query)) ||
+          (item.note && item.note.toLowerCase().includes(query)) ||
+          (item.amount && item.amount.toString().includes(query))
+        )
+      : appState.partyPayments.logs;
+
+    let total = 0;
+    const partyMap = {};
+    logs.forEach(item => {
+      total += item.amount;
+      const pName = item.party || 'Unknown';
+      if (!partyMap[pName]) partyMap[pName] = { count: 0, amount: 0 };
+      partyMap[pName].count += 1;
+      partyMap[pName].amount += item.amount;
+    });
+
+    let msg = `🏢 *PARTY PAYMENT HISAAB REPORT*\n`;
+    if (query) msg += `🔍 *Filter:* ${query}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `🔢 *Total Payments:* ${logs.length}\n`;
+    msg += `💸 *Total Cash Paid:* *₹${total}*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `📊 *PARTY-WISE SUMMARY:*\n`;
+
+    const names = Object.keys(partyMap);
+    if (names.length === 0) msg += `_No entries._\n`;
+    else names.forEach(p => { msg += `• ${p} (${partyMap[p].count}x) = *₹${partyMap[p].amount}*\n`; });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
   // ==================== DB (DAAN BHIKARI) FUNCTIONS ====================
   function setDbDefaultCoin() {
     ensureDbState();
     const input = prompt("Default DB Coin set karein (1, 2, 5, ya 10 ₹):", appState.dbLedger.defaultCoin);
     if (input === null) return;
     const val = parseFloat(input);
-    if (!val || val <= 0) {
-      alert("Valid coin amount enter karein!");
-      return;
-    }
+    if (!val || val <= 0) { alert("Valid coin amount enter karein!"); return; }
     appState.dbLedger.defaultCoin = val;
     persistLocalState();
     renderDbUI();
@@ -1285,21 +2013,11 @@
     const dayKey = formatDayKey(now);
     const entryId = Date.now();
 
-    appState.dbLedger.logs.unshift({
-      id: entryId,
-      amount: numAmt,
-      dayKey: dayKey,
-      timestamp: ts
-    });
+    appState.dbLedger.logs.unshift({ id: entryId, amount: numAmt, dayKey: dayKey, timestamp: ts });
 
-    if (appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-      appState.currentShift.entries.unshift({
-        id: entryId + 1,
-        type: 'OUT',
-        amount: numAmt,
-        desc: 'DB',
-        timestamp: ts
-      });
+    const { target } = getTargetShift();
+    if (target) {
+      target.entries.unshift({ id: entryId + 1, type: 'OUT', mode: 'CASH', amount: numAmt, desc: 'DB', timestamp: ts });
       renderUI();
     }
 
@@ -1311,10 +2029,7 @@
   function addCustomDb() {
     const inp = document.getElementById('custom-db-amount');
     const val = parseFloat(inp.value);
-    if (!val || val <= 0) {
-      alert("Valid amount daalein!");
-      return;
-    }
+    if (!val || val <= 0) { alert("Valid amount daalein!"); return; }
     inp.value = '';
     addDbEntry(val);
   }
@@ -1331,29 +2046,18 @@
   function calculateDbTotals() {
     ensureDbState();
     const todayKey = formatDayKey(new Date());
-    let totalAmount = 0;
-    let todayAmount = 0;
-    let totalCount = appState.dbLedger.logs.length;
+    let totalAmount = 0, todayAmount = 0, totalCount = appState.dbLedger.logs.length;
     const dayMap = {};
 
     [...appState.dbLedger.logs].reverse().forEach(item => {
       totalAmount += item.amount;
-      if (item.dayKey === todayKey) {
-        todayAmount += item.amount;
-      }
-      if (!dayMap[item.dayKey]) {
-        dayMap[item.dayKey] = { count: 0, amount: 0 };
-      }
+      if (item.dayKey === todayKey) todayAmount += item.amount;
+      if (!dayMap[item.dayKey]) dayMap[item.dayKey] = { count: 0, amount: 0 };
       dayMap[item.dayKey].count += 1;
       dayMap[item.dayKey].amount += item.amount;
     });
 
-    return {
-      totalAmount,
-      todayAmount,
-      totalCount,
-      dayMap
-    };
+    return { totalAmount, todayAmount, totalCount, dayMap };
   }
 
   function renderDbUI() {
@@ -1370,9 +2074,10 @@
 
     const shiftBadge = document.getElementById('db-shift-indicator');
     if (shiftBadge) {
-      if (appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-        shiftBadge.textContent = '● AUTO CASH OUT ON';
-        shiftBadge.className = 'badge badge-active';
+      const { target, isPappa } = getTargetShift();
+      if (target) {
+        shiftBadge.textContent = isPappa ? '● PAPPA SHIFT ON' : '● AUTO CASH OUT ON';
+        shiftBadge.className = isPappa ? 'badge badge-amber' : 'badge badge-active';
       } else {
         shiftBadge.textContent = 'SHIFT INACTIVE';
         shiftBadge.className = 'badge badge-closed';
@@ -1386,15 +2091,7 @@
     } else {
       dayListEl.innerHTML = dayKeys.map(day => {
         const d = totals.dayMap[day];
-        return `
-          <div class="day-pill">
-            <span style="font-weight:700; color:var(--text);">${day}</span>
-            <span>
-              <span class="badge badge-red" style="margin-right:6px;">${d.count}x</span>
-              <strong class="c-red">₹${d.amount}</strong>
-            </span>
-          </div>
-        `;
+        return `<div class="day-pill"><span style="font-weight:700; color:var(--text);">${day}</span><span><span class="badge badge-red" style="margin-right:6px;">${d.count}x</span><strong class="c-red">₹${d.amount}</strong></span></div>`;
       }).join('');
     }
 
@@ -1409,10 +2106,7 @@
 
     logsEl.innerHTML = logs.map(item => `
       <div class="log-item">
-        <div>
-          <div class="log-desc">🪙 DB (Daan Bhikari)</div>
-          <div class="log-meta">${item.timestamp}</div>
-        </div>
+        <div><div class="log-desc">🪙 DB (Daan Bhikari)</div><div class="log-meta">${item.timestamp}</div></div>
         <div style="display:flex; align-items:center; gap:8px;">
           <span style="font-weight:800; font-size:0.9rem;" class="c-red">-₹${item.amount}</span>
           <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteDbLog(${item.id})">✕</button>
@@ -1423,26 +2117,12 @@
 
   function shareDbReportWA() {
     const totals = calculateDbTotals();
-    let msg = `🪙 *DB (DAAN BHIKARI) HISAAB REPORT*\n`;
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `📅 *Aaj Ka DB:* ₹${totals.todayAmount}\n`;
-    msg += `🔢 *Total Entries:* ${totals.totalCount}\n`;
-    msg += `💸 *Total DB Out:* *₹${totals.totalAmount}*\n`;
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `📊 *DAY-WISE BREAKDOWN:*\n`;
-
+    let msg = `🪙 *DB (DAAN BHIKARI) HISAAB REPORT*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `📅 *Aaj Ka DB:* ₹${totals.todayAmount}\n🔢 *Total Entries:* ${totals.totalCount}\n💸 *Total DB Out:* *₹${totals.totalAmount}*\n━━━━━━━━━━━━━━━━━━━━━\n📊 *DAY-WISE BREAKDOWN:*\n`;
     const dayKeys = Object.keys(totals.dayMap).reverse().slice(0, 15);
-    if (dayKeys.length === 0) {
-      msg += `_No entries._\n`;
-    } else {
-      dayKeys.forEach(day => {
-        const d = totals.dayMap[day];
-        msg += `• ${day} (${d.count}x) = *₹${d.amount}*\n`;
-      });
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `_Daily Galla InOut Ledger_`;
-
+    if (dayKeys.length === 0) msg += `_No entries._\n`;
+    else dayKeys.forEach(day => { const d = totals.dayMap[day]; msg += `• ${day} (${d.count}x) = *₹${d.amount}*\n`; });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
@@ -1452,10 +2132,7 @@
     const newRateStr = prompt("1 Cup Chai ka rate set karein (₹):", appState.atulChai.rate);
     if (newRateStr === null) return;
     const rate = parseFloat(newRateStr);
-    if (!rate || rate <= 0) {
-      alert("Valid rate enter karein!");
-      return;
-    }
+    if (!rate || rate <= 0) { alert("Valid rate enter karein!"); return; }
     appState.atulChai.rate = rate;
     persistLocalState();
     renderChaiUI();
@@ -1465,19 +2142,10 @@
   function addChaiCups(cups) {
     ensureChaiState();
     const rate = appState.atulChai.rate;
-    const totalAmt = cups * rate;
     const now = new Date();
-
     appState.atulChai.logs.unshift({
-      id: Date.now(),
-      kind: 'CHAI',
-      cups: cups,
-      rate: rate,
-      amount: totalAmt,
-      dayKey: formatDayKey(now),
-      timestamp: formatDateTime(now)
+      id: Date.now(), kind: 'CHAI', cups: cups, rate: rate, amount: cups * rate, dayKey: formatDayKey(now), timestamp: formatDateTime(now)
     });
-
     persistLocalState();
     renderChaiUI();
     pushToGitHub();
@@ -1486,10 +2154,7 @@
   function addCustomChai() {
     const inp = document.getElementById('custom-chai-cups');
     const cups = parseInt(inp.value);
-    if (!cups || cups <= 0) {
-      alert("Kitni chai aayi woh number daalein!");
-      return;
-    }
+    if (!cups || cups <= 0) { alert("Kitni chai aayi woh number daalein!"); return; }
     inp.value = '';
     addChaiCups(cups);
   }
@@ -1507,22 +2172,11 @@
     const syncGallaEl = document.getElementById('emp-chai-sync-galla');
     const syncGalla = syncGallaEl ? syncGallaEl.checked : true;
 
-    appState.atulChai.empLogs.unshift({
-      id: entryId,
-      name: cleanName,
-      amount: rate,
-      dayKey: dayKey,
-      timestamp: ts
-    });
+    appState.atulChai.empLogs.unshift({ id: entryId, name: cleanName, amount: rate, dayKey: dayKey, timestamp: ts });
 
-    if (syncGalla && appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-      appState.currentShift.entries.unshift({
-        id: entryId + 1,
-        type: 'OUT',
-        amount: rate,
-        desc: `Chai Cash - ${cleanName}`,
-        timestamp: ts
-      });
+    const { target } = getTargetShift();
+    if (syncGalla && target) {
+      target.entries.unshift({ id: entryId + 1, type: 'OUT', mode: 'CASH', amount: rate, desc: `Chai Cash - ${cleanName}`, timestamp: ts });
       renderUI();
     }
 
@@ -1534,10 +2188,7 @@
   function giveCustomEmployeeChai() {
     const inp = document.getElementById('custom-emp-name');
     const name = inp ? inp.value.trim() : '';
-    if (!name) {
-      alert("Employee ka naam likhein!");
-      return;
-    }
+    if (!name) { alert("Employee ka naam likhein!"); return; }
     inp.value = '';
     giveEmployeeChai(name);
   }
@@ -1559,30 +2210,14 @@
 
     const amount = parseFloat(amtInp.value);
     const note = noteInp.value.trim() || 'Atul Chai Payment';
-
-    if (!amount || amount <= 0) {
-      alert("Valid payment amount enter karein!");
-      return;
-    }
+    if (!amount || amount <= 0) { alert("Valid payment amount enter karein!"); return; }
 
     const now = new Date();
-    appState.atulChai.logs.unshift({
-      id: Date.now(),
-      kind: 'PAY',
-      amount: amount,
-      note: note,
-      dayKey: formatDayKey(now),
-      timestamp: formatDateTime(now)
-    });
+    appState.atulChai.logs.unshift({ id: Date.now(), kind: 'PAY', amount: amount, note: note, dayKey: formatDayKey(now), timestamp: formatDateTime(now) });
 
-    if (syncGalla && appState.currentShift && appState.currentShift.status === 'ACTIVE') {
-      appState.currentShift.entries.unshift({
-        id: Date.now() + 1,
-        type: 'OUT',
-        amount: amount,
-        desc: `Atul Chaiwala (${note})`,
-        timestamp: formatDateTime(now)
-      });
+    const { target } = getTargetShift();
+    if (syncGalla && target) {
+      target.entries.unshift({ id: Date.now() + 1, type: 'OUT', mode: 'CASH', amount: amount, desc: `Atul Chaiwala (${note})`, timestamp: formatDateTime(now) });
       renderUI();
     }
 
@@ -1614,18 +2249,12 @@
     const fToEl = document.getElementById('chai-filter-to');
     const fromVal = fFromEl ? fFromEl.value : '';
     const toVal = fToEl ? fToEl.value : '';
-    return {
-      from: fromVal,
-      to: toVal,
-      isActive: Boolean(fromVal || toVal)
-    };
+    return { from: fromVal, to: toVal, isActive: Boolean(fromVal || toVal) };
   }
 
   function calculateChaiTotals(filter = { from: '', to: '', isActive: false }) {
     ensureChaiState();
-    let totalCups = 0;
-    let totalBill = 0;
-    let totalPaid = 0;
+    let totalCups = 0, totalBill = 0, totalPaid = 0;
     const dayMap = {};
 
     [...appState.atulChai.logs].reverse().forEach(item => {
@@ -1634,13 +2263,10 @@
         if (filter.from && itemIso && itemIso < filter.from) return;
         if (filter.to && itemIso && itemIso > filter.to) return;
       }
-
       if (item.kind === 'CHAI') {
         totalCups += item.cups;
         totalBill += item.amount;
-        if (!dayMap[item.dayKey]) {
-          dayMap[item.dayKey] = { cups: 0, amount: 0 };
-        }
+        if (!dayMap[item.dayKey]) dayMap[item.dayKey] = { cups: 0, amount: 0 };
         dayMap[item.dayKey].cups += item.cups;
         dayMap[item.dayKey].amount += item.amount;
       } else if (item.kind === 'PAY') {
@@ -1648,21 +2274,13 @@
       }
     });
 
-    return {
-      totalCups,
-      totalBill,
-      totalPaid,
-      due: totalBill - totalPaid,
-      dayMap
-    };
+    return { totalCups, totalBill, totalPaid, due: totalBill - totalPaid, dayMap };
   }
 
   function renderEmployeeChaiSection() {
     ensureChaiState();
     const rate = appState.atulChai.rate;
-    document.querySelectorAll('.emp-rate-tag').forEach(el => {
-      el.textContent = `₹${rate}`;
-    });
+    document.querySelectorAll('.emp-rate-tag').forEach(el => { el.textContent = `₹${rate}`; });
 
     const empLogs = appState.atulChai.empLogs;
     let totalEmpGiven = 0;
@@ -1682,45 +2300,32 @@
     const summaryEl = document.getElementById('emp-chai-summary-list');
     if (summaryEl) {
       const names = Object.keys(byPerson);
-      if (names.length === 0) {
-        summaryEl.innerHTML = '';
-      } else {
-        summaryEl.innerHTML = names.map(name => `
-          <div class="day-pill" style="padding:6px 10px; margin-bottom:5px;">
-            <span style="font-weight:700; color:var(--text);">👤 ${name}</span>
-            <span>
-              <span class="badge badge-primary" style="margin-right:6px;">${byPerson[name].count}x</span>
-              <strong class="c-primary">₹${byPerson[name].amount}</strong>
-            </span>
-          </div>
-        `).join('');
-      }
+      summaryEl.innerHTML = names.length === 0 ? '' : names.map(name => `
+        <div class="day-pill" style="padding:6px 10px; margin-bottom:5px;">
+          <span style="font-weight:700; color:var(--text);">👤 ${name}</span>
+          <span><span class="badge badge-primary" style="margin-right:6px;">${byPerson[name].count}x</span><strong class="c-primary">₹${byPerson[name].amount}</strong></span>
+        </div>
+      `).join('');
     }
 
     const logsEl = document.getElementById('emp-chai-logs-list');
     if (logsEl) {
-      if (empLogs.length === 0) {
-        logsEl.innerHTML = `<div style="color:var(--muted); font-size:0.76rem; text-align:center; padding:6px;">Abhi tak kisi employee ko chai cash nahi diya.</div>`;
-      } else {
-        logsEl.innerHTML = empLogs.slice(0, 12).map(item => `
+      logsEl.innerHTML = empLogs.length === 0
+        ? `<div style="color:var(--muted); font-size:0.76rem; text-align:center; padding:6px;">Abhi tak kisi employee ko chai cash nahi diya.</div>`
+        : empLogs.slice(0, 12).map(item => `
           <div class="log-item" style="padding:6px 0;">
-            <div>
-              <div class="log-desc" style="font-size:0.82rem;">☕ ${item.name}</div>
-              <div class="log-meta">${item.timestamp}</div>
-            </div>
+            <div><div class="log-desc" style="font-size:0.82rem;">☕ ${item.name}</div><div class="log-meta">${item.timestamp}</div></div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span style="font-weight:800; font-size:0.85rem;" class="c-primary">₹${item.amount}</span>
               <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteEmpChaiLog(${item.id})">✕</button>
             </div>
           </div>
         `).join('');
-      }
     }
   }
 
   function renderChaiUI() {
     ensureChaiState();
-
     const overallTotals = calculateChaiTotals({ from: '', to: '', isActive: false });
     document.getElementById('chai-rate-display').textContent = `₹${appState.atulChai.rate}`;
     document.getElementById('chai-stat-cups').textContent = `${overallTotals.totalCups}`;
@@ -1734,19 +2339,13 @@
     const clearBtn = document.getElementById('chai-filter-clear');
     const filterSummaryEl = document.getElementById('chai-filter-summary');
 
-    if (clearBtn) {
-      if (filter.isActive) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
-    }
-
+    if (clearBtn) clearBtn.classList.toggle('hidden', !filter.isActive);
     const filteredTotals = calculateChaiTotals(filter);
 
     if (filterSummaryEl) {
       if (filter.isActive) {
-        const fromText = filter.from ? formatIsoToReadable(filter.from) : 'Start';
-        const toText = filter.to ? formatIsoToReadable(filter.to) : 'Today';
         filterSummaryEl.classList.remove('hidden');
-        filterSummaryEl.textContent = `Selected (${fromText} ➔ ${toText}): ${filteredTotals.totalCups} Cups | Bill: ₹${filteredTotals.totalBill} | Paid: ₹${filteredTotals.totalPaid}`;
+        filterSummaryEl.textContent = `Selected (${filter.from ? formatIsoToReadable(filter.from) : 'Start'} ➔ ${filter.to ? formatIsoToReadable(filter.to) : 'Today'}): ${filteredTotals.totalCups} Cups | Bill: ₹${filteredTotals.totalBill} | Paid: ₹${filteredTotals.totalPaid}`;
       } else {
         filterSummaryEl.classList.add('hidden');
       }
@@ -1754,104 +2353,43 @@
 
     const dayListEl = document.getElementById('chai-daywise-list');
     const dayKeys = Object.keys(filteredTotals.dayMap).reverse();
-    if (dayKeys.length === 0) {
-      dayListEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${filter.isActive ? 'Is date range me koi chai entry nahi hai.' : 'Abhi tak koi chai entry nahi hai.'}</div>`;
-    } else {
-      dayListEl.innerHTML = dayKeys.map(day => {
-        const d = filteredTotals.dayMap[day];
-        return `
-          <div class="day-pill">
-            <span style="font-weight:700; color:var(--text);">${day}</span>
-            <span>
-              <span class="badge badge-amber" style="margin-right:6px;">${d.cups} Cups</span>
-              <strong class="c-primary">₹${d.amount}</strong>
-            </span>
-          </div>
-        `;
-      }).join('');
-    }
+    dayListEl.innerHTML = dayKeys.length === 0
+      ? `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${filter.isActive ? 'Is date range me koi chai entry nahi hai.' : 'Abhi tak koi chai entry nahi hai.'}</div>`
+      : dayKeys.map(day => {
+          const d = filteredTotals.dayMap[day];
+          return `<div class="day-pill"><span style="font-weight:700; color:var(--text);">${day}</span><span><span class="badge badge-amber" style="margin-right:6px;">${d.cups} Cups</span><strong class="c-primary">₹${d.amount}</strong></span></div>`;
+        }).join('');
 
     const logsEl = document.getElementById('chai-logs-list');
     const logs = appState.atulChai.logs;
     document.getElementById('chai-log-count').textContent = `${logs.length} logs`;
 
-    if (logs.length === 0) {
-      logsEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>`;
-      return;
-    }
+    if (logs.length === 0) { logsEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>`; return; }
 
-    logsEl.innerHTML = logs.map(item => {
-      if (item.kind === 'CHAI') {
-        return `
-          <div class="log-item">
-            <div>
-              <div class="log-desc">☕ +${item.cups} Cup${item.cups > 1 ? 's' : ''} <span style="font-size:0.75rem; color:var(--muted);">(@ ₹${item.rate})</span></div>
-              <div class="log-meta">${item.timestamp}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-weight:800; font-size:0.9rem;" class="c-amber">+₹${item.amount}</span>
-              <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteChaiLog(${item.id})">✕</button>
-            </div>
-          </div>
-        `;
-      } else {
-        return `
-          <div class="log-item">
-            <div>
-              <div class="log-desc c-green">💵 Payment: ${item.note}</div>
-              <div class="log-meta">${item.timestamp}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-weight:800; font-size:0.9rem;" class="c-green">-₹${item.amount}</span>
-              <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteChaiLog(${item.id})">✕</button>
-            </div>
-          </div>
-        `;
-      }
-    }).join('');
+    logsEl.innerHTML = logs.map(item => item.kind === 'CHAI'
+      ? `<div class="log-item"><div><div class="log-desc">☕ +${item.cups} Cup${item.cups > 1 ? 's' : ''} <span style="font-size:0.75rem; color:var(--muted);">(@ ₹${item.rate})</span></div><div class="log-meta">${item.timestamp}</div></div><div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:800; font-size:0.9rem;" class="c-amber">+₹${item.amount}</span><button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteChaiLog(${item.id})">✕</button></div></div>`
+      : `<div class="log-item"><div><div class="log-desc c-green">💵 Payment: ${item.note}</div><div class="log-meta">${item.timestamp}</div></div><div style="display:flex; align-items:center; gap:8px;"><span style="font-weight:800; font-size:0.9rem;" class="c-green">-₹${item.amount}</span><button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteChaiLog(${item.id})">✕</button></div></div>`
+    ).join('');
   }
 
   function shareChaiReportWA() {
     const filter = getChaiDateFilter();
     const totals = calculateChaiTotals(filter);
     const overallTotals = calculateChaiTotals({ from: '', to: '', isActive: false });
-
     let msg = `☕ *ATUL CHAIWALA HISAAB REPORT*\n`;
-    if (filter.isActive) {
-      const fromLabel = filter.from ? formatIsoToReadable(filter.from) : 'Start';
-      const toLabel = filter.to ? formatIsoToReadable(filter.to) : 'Today';
-      msg += `🗓️ *Period:* ${fromLabel} to ${toLabel}\n`;
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `🍵 *Total Chai Cups:* ${totals.totalCups} Cups (@ ₹${appState.atulChai.rate})\n`;
-    msg += `💰 *Period Chai Bill:* ₹${totals.totalBill}\n`;
-    msg += `💵 *Period Paid:* ₹${totals.totalPaid}\n`;
-    if (filter.isActive) {
-      msg += `📊 *Period Net:* ₹${totals.due}\n`;
-      msg += `📌 *Overall Baki Due:* *₹${overallTotals.due}*\n`;
-    } else {
-      msg += `📌 *Baki Balance (Due):* *₹${totals.due}*\n`;
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `📅 *DAY-WISE BREAKDOWN:*\n`;
-
+    if (filter.isActive) msg += `🗓️ *Period:* ${filter.from ? formatIsoToReadable(filter.from) : 'Start'} to ${filter.to ? formatIsoToReadable(filter.to) : 'Today'}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n🍵 *Total Chai Cups:* ${totals.totalCups} Cups (@ ₹${appState.atulChai.rate})\n💰 *Period Chai Bill:* ₹${totals.totalBill}\n💵 *Period Paid:* ₹${totals.totalPaid}\n`;
+    msg += filter.isActive ? `📊 *Period Net:* ₹${totals.due}\n📌 *Overall Baki Due:* *₹${overallTotals.due}*\n` : `📌 *Baki Balance (Due):* *₹${totals.due}*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n📅 *DAY-WISE BREAKDOWN:*\n`;
     const dayKeys = Object.keys(totals.dayMap).reverse();
     const keysToPrint = filter.isActive ? dayKeys : dayKeys.slice(0, 15);
-    if (keysToPrint.length === 0) {
-      msg += `_No entries for selected dates._\n`;
-    } else {
-      keysToPrint.forEach(day => {
-        const d = totals.dayMap[day];
-        msg += `• ${day}: ${d.cups} Cups = *₹${d.amount}*\n`;
-      });
-    }
-    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    msg += `_Daily Galla InOut Ledger_`;
-
+    if (keysToPrint.length === 0) msg += `_No entries for selected dates._\n`;
+    else keysToPrint.forEach(day => { const d = totals.dayMap[day]; msg += `• ${day}: ${d.cups} Cups = *₹${d.amount}*\n`; });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== EXISTING SHIFT FUNCTIONS ====================
+  // ==================== SHIFT FUNCTIONS (WITH PAPPA MODE, UPI BANK, EDIT/DELETE/UNDO & DENOMINATION MODAL) ====================
   function startShift() {
     let openVal = parseFloat(document.getElementById('in-open-cash').value);
     if (isNaN(openVal)) {
@@ -1860,160 +2398,329 @@
       openVal = parseFloat(prompted) || 0;
     }
 
-    const now = formatDateTime();
-    appState.currentShift = {
-      id: Date.now(),
-      checkinTime: now,
-      checkoutTime: null,
-      openingCash: openVal,
-      entries: [],
-      status: 'ACTIVE'
-    };
-
+    appState.currentShift = { id: Date.now(), checkinTime: formatDateTime(), checkoutTime: null, openingCash: openVal, entries: [], status: 'ACTIVE' };
     document.getElementById('in-open-cash').value = '';
     persistLocalState();
     renderUI();
     if (activeTab === 'db') renderDbUI();
+    if (activeTab === 'party') renderPartyUI();
+    if (activeTab === 'udhaar') renderUdhaarUI();
     pushToGitHub();
-
-    setTimeout(() => {
-      const amt = document.getElementById('tx-amount');
-      if (amt) amt.focus();
-    }, 100);
+    setTimeout(() => { const amt = document.getElementById('tx-amount'); if (amt) amt.focus(); }, 100);
   }
 
   function addTransaction() {
+    const { target } = getTargetShift();
+    if (!target) return;
+
     const amtField = document.getElementById('tx-amount');
-    const evaluatedAmount = evaluateMathInput(amtField.value);
-    const amount = parseFloat(evaluatedAmount);
+    const amount = parseFloat(evaluateMathInput(amtField.value));
     const descField = document.getElementById('tx-desc');
     const desc = descField.value.trim();
 
-    if (!amount || amount <= 0 || !desc) {
-      alert('Kripya valid amount aur description fill karein!');
-      return;
-    }
-
+    if (!amount || amount <= 0 || !desc) { alert('Kripya valid amount aur description fill karein!'); return; }
     copyTextSilently(desc);
 
-    const type = document.getElementById('tx-type').value;
-    const now = formatDateTime();
+    let bankName = '';
+    if (currentTxMode === 'UPI') {
+      const bankSel = document.getElementById('tx-upi-bank');
+      if (bankSel && bankSel.value === 'OTHER') {
+        const customInp = document.getElementById('tx-upi-bank-custom');
+        bankName = (customInp && customInp.value.trim()) ? customInp.value.trim() : 'Other UPI';
+        if (customInp) customInp.value = '';
+      } else if (bankSel) {
+        bankName = bankSel.value;
+      }
+    }
 
-    appState.currentShift.entries.unshift({
+    target.entries.unshift({
       id: Date.now(),
-      type,
+      type: document.getElementById('tx-type').value,
+      mode: currentTxMode,
+      bank: bankName || undefined,
       amount,
       desc,
-      timestamp: now
+      timestamp: formatDateTime()
     });
 
     amtField.value = '';
     descField.value = '';
-    
     persistLocalState();
     renderUI();
     pushToGitHub();
     amtField.focus();
   }
 
-  function endShiftPrompt() {
-    const totals = calculateShiftTotals(appState.currentShift);
-    const actualStr = prompt(`Counter Check-Out!\nHisab ke mutabiq galle me hona chahiye: ₹${totals.live}\n\nPhysical counted cash kitna hai enter karein:`, totals.live);
-    if (actualStr === null) return;
+  function editShiftEntry(idx) {
+    const { target } = getTargetShift();
+    if (!target || !target.entries[idx]) return;
+    const e = target.entries[idx];
+    const newAmtStr = prompt(`Edit Amount (₹) for "${e.desc}":`, e.amount);
+    if (newAmtStr === null) return;
+    const newAmt = parseFloat(evaluateMathInput(newAmtStr));
+    if (!newAmt || newAmt <= 0) { alert("Valid amount enter karein!"); return; }
 
-    const actual = parseFloat(actualStr) || 0;
+    const newDesc = prompt("Edit Description / Note:", e.desc);
+    if (newDesc === null) return;
+
+    e.amount = newAmt;
+    e.desc = newDesc.trim() || e.desc;
+    persistLocalState();
+    renderUI();
+    pushToGitHub();
+  }
+
+  function deleteShiftEntry(idx) {
+    const { target, isPappa } = getTargetShift();
+    if (!target || !target.entries[idx]) return;
+    const removed = target.entries.splice(idx, 1)[0];
+    lastDeletedEntry = { entry: removed, index: idx, isPappa };
+
+    persistLocalState();
+    renderUI();
+    showUndoBar(removed.desc, removed.amount);
+    pushToGitHub();
+  }
+
+  function showUndoBar(desc, amount) {
+    const container = document.getElementById('undo-container');
+    if (!container) return;
+    if (undoTimer) clearTimeout(undoTimer);
+    container.innerHTML = `
+      <div class="undo-bar">
+        <span>Deleted: <b>${desc}</b> (₹${amount})</span>
+        <button class="btn btn-amber btn-sm" onclick="undoDeleteShiftEntry()">↩ Undo</button>
+      </div>
+    `;
+    undoTimer = setTimeout(() => { container.innerHTML = ''; lastDeletedEntry = null; }, 6000);
+  }
+
+  function undoDeleteShiftEntry() {
+    if (!lastDeletedEntry) return;
+    const target = lastDeletedEntry.isPappa ? appState.pappaShift : appState.currentShift;
+    if (!target) return;
+    target.entries.splice(lastDeletedEntry.index, 0, lastDeletedEntry.entry);
+    lastDeletedEntry = null;
+    if (undoTimer) clearTimeout(undoTimer);
+    document.getElementById('undo-container').innerHTML = '';
+    persistLocalState();
+    renderUI();
+    pushToGitHub();
+  }
+
+  // Denomination Checkout Modal
+  function openCheckoutModal() {
+    if (!appState.currentShift) return;
+    const totals = calculateShiftTotals(appState.currentShift);
+    document.getElementById('co-expected-val').textContent = `₹${totals.live}`;
+    ['500', '200', '100', '50', '20', '10', 'coins'].forEach(k => {
+      document.getElementById(`den-${k}`).value = '';
+      document.getElementById(`sub-${k}`).textContent = '₹0';
+    });
+    document.getElementById('co-actual-input').value = totals.live;
+    updateCheckoutDiff();
+    document.getElementById('checkout-modal').classList.remove('hidden');
+    setTimeout(() => document.getElementById('den-500').focus(), 80);
+  }
+
+  function closeCheckoutModal() {
+    document.getElementById('checkout-modal').classList.add('hidden');
+  }
+
+  function recalcDenom() {
+    const d500 = (parseFloat(document.getElementById('den-500').value) || 0) * 500;
+    const d200 = (parseFloat(document.getElementById('den-200').value) || 0) * 200;
+    const d100 = (parseFloat(document.getElementById('den-100').value) || 0) * 100;
+    const d50 = (parseFloat(document.getElementById('den-50').value) || 0) * 50;
+    const d20 = (parseFloat(document.getElementById('den-20').value) || 0) * 20;
+    const d10 = (parseFloat(document.getElementById('den-10').value) || 0) * 10;
+    const dCoins = parseFloat(document.getElementById('den-coins').value) || 0;
+
+    document.getElementById('sub-500').textContent = `₹${d500}`;
+    document.getElementById('sub-200').textContent = `₹${d200}`;
+    document.getElementById('sub-100').textContent = `₹${d100}`;
+    document.getElementById('sub-50').textContent = `₹${d50}`;
+    document.getElementById('sub-20').textContent = `₹${d20}`;
+    document.getElementById('sub-10').textContent = `₹${d10}`;
+    document.getElementById('sub-coins').textContent = `₹${dCoins}`;
+
+    const total = d500 + d200 + d100 + d50 + d20 + d10 + dCoins;
+    if (total > 0) document.getElementById('co-actual-input').value = total;
+    updateCheckoutDiff();
+  }
+
+  function updateCheckoutDiff() {
+    const totals = calculateShiftTotals(appState.currentShift);
+    const actual = parseFloat(document.getElementById('co-actual-input').value) || 0;
+    const diff = actual - totals.live;
+    const el = document.getElementById('co-diff-display');
+    if (diff === 0) { el.textContent = '✓ Matched Exact'; el.style.color = 'var(--green)'; }
+    else if (diff > 0) { el.textContent = `+₹${diff} Extra in Galla`; el.style.color = 'var(--amber)'; }
+    else { el.textContent = `-₹${Math.abs(diff)} Short in Galla`; el.style.color = 'var(--red)'; }
+  }
+
+  function confirmEndShift() {
+    const totals = calculateShiftTotals(appState.currentShift);
+    const actual = parseFloat(document.getElementById('co-actual-input').value) || 0;
     const now = formatDateTime();
-    const discrepancy = actual - totals.live;
 
     appState.currentShift.checkoutTime = now;
     appState.currentShift.status = 'CLOSED';
     appState.currentShift.expectedCash = totals.live;
     appState.currentShift.actualCashCounted = actual;
-    appState.currentShift.discrepancy = discrepancy;
+    appState.currentShift.discrepancy = actual - totals.live;
     appState.currentShift.totalIn = totals.in;
     appState.currentShift.totalOut = totals.out;
+    appState.currentShift.upiNet = totals.upiNet;
+    appState.currentShift.upiByBank = totals.upiByBank;
     appState.currentShift.gullakDone = false;
+    appState.currentShift.upiGullakDone = false;
 
     if (!appState.history) appState.history = [];
     appState.history.unshift({ ...appState.currentShift });
     appState.currentShift = null;
 
+    closeCheckoutModal();
     persistLocalState();
     renderUI();
     renderHistory();
     if (activeTab === 'db') renderDbUI();
+    if (activeTab === 'party') renderPartyUI();
+    if (activeTab === 'udhaar') renderUdhaarUI();
     pushToGitHub();
   }
 
   function calculateShiftTotals(shift) {
-    if (!shift) return { open: 0, net: 0, live: 0, in: 0, out: 0 };
-    let tin = 0;
-    let tout = 0;
+    if (!shift) return { open: 0, net: 0, live: 0, in: 0, out: 0, upiIn: 0, upiOut: 0, upiNet: 0, upiByBank: {} };
+    let tin = 0, tout = 0, upiIn = 0, upiOut = 0;
+    const upiByBank = {};
     (shift.entries || []).forEach(e => {
-      if (e.type === 'IN') tin += e.amount;
-      if (e.type === 'OUT') tout += e.amount;
+      if (e.mode === 'UPI') {
+        const bName = e.bank || 'UPI';
+        if (!upiByBank[bName]) upiByBank[bName] = 0;
+        if (e.type === 'IN') { upiIn += e.amount; upiByBank[bName] += e.amount; }
+        if (e.type === 'OUT') { upiOut += e.amount; upiByBank[bName] -= e.amount; }
+      } else {
+        if (e.type === 'IN') tin += e.amount;
+        if (e.type === 'OUT') tout += e.amount;
+      }
     });
     return {
       open: shift.openingCash || 0,
       in: tin,
       out: tout,
       net: tin - tout,
-      live: (shift.openingCash || 0) + (tin - tout)
+      live: (shift.openingCash || 0) + (tin - tout),
+      upiIn,
+      upiOut,
+      upiNet: upiIn - upiOut,
+      upiByBank
     };
   }
 
   function renderUI() {
+    ensurePappaState();
     const shift = appState.currentShift;
+    const isActive = shift && shift.status === 'ACTIVE';
+    const isPappa = !isActive && appState.pappaMode;
+
     const badge = document.getElementById('shift-badge');
     const shiftTime = document.getElementById('shift-time');
     const checkinCard = document.getElementById('checkin-card');
     const activeCard = document.getElementById('active-card');
-    document.getElementById('history-count').textContent = (appState.history || []).length;
+    const pappaToggle = document.getElementById('pappa-mode-toggle');
+    const pappaBadge = document.getElementById('pappa-mode-badge');
 
-    if (shift && shift.status === 'ACTIVE') {
+    document.getElementById('history-count').textContent = (appState.history || []).length;
+    if (pappaToggle) pappaToggle.checked = appState.pappaMode;
+    if (pappaBadge) pappaBadge.classList.toggle('hidden', !appState.pappaMode);
+
+    if (isActive) {
       badge.textContent = '● SHIFT ACTIVE';
       badge.className = 'badge badge-active';
       shiftTime.textContent = `Started: ${shift.checkinTime}`;
       checkinCard.classList.add('hidden');
       activeCard.classList.remove('hidden');
+      document.getElementById('entry-card-title').textContent = 'Log Galla Movement';
+      document.getElementById('log-list-title').textContent = 'Current Shift Activity Log';
+      document.getElementById('btn-close-shift').classList.remove('hidden');
+      document.getElementById('btn-clear-pappa').classList.add('hidden');
+      document.getElementById('btn-share-pappa').classList.add('hidden');
+    } else if (isPappa) {
+      badge.textContent = '👨 PAPPA SHIFT MODE';
+      badge.className = 'badge badge-amber';
+      shiftTime.textContent = 'Logging to Pappa Shift';
+      checkinCard.classList.remove('hidden');
+      activeCard.classList.remove('hidden');
+      document.getElementById('entry-card-title').textContent = "👨 Log to Pappa's Shift";
+      document.getElementById('log-list-title').textContent = "👨 Pappa's Shift Activity Log";
+      document.getElementById('btn-close-shift').classList.add('hidden');
+      document.getElementById('btn-clear-pappa').classList.remove('hidden');
+      document.getElementById('btn-share-pappa').classList.remove('hidden');
     } else {
       badge.textContent = 'NO ACTIVE SHIFT';
       badge.className = 'badge badge-closed';
       shiftTime.textContent = '';
       checkinCard.classList.remove('hidden');
       activeCard.classList.add('hidden');
+      document.getElementById('log-list-title').textContent = 'Current Shift Activity Log';
+      document.getElementById('btn-share-pappa').classList.add('hidden');
     }
 
-    const totals = calculateShiftTotals(appState.currentShift);
+    const displayShift = isActive ? shift : (isPappa ? appState.pappaShift : null);
+    const totals = calculateShiftTotals(displayShift);
     document.getElementById('stat-open').textContent = `₹${totals.open}`;
     document.getElementById('stat-net').textContent = `${totals.net >= 0 ? '+' : ''}₹${totals.net}`;
     document.getElementById('stat-net').className = `stat-val ${totals.net >= 0 ? 'c-green' : 'c-red'}`;
     document.getElementById('stat-live').textContent = `₹${totals.live}`;
 
+    const upiBadge = document.getElementById('upi-net-badge');
+    const upiBankStatsEl = document.getElementById('upi-bank-stats');
+    if (upiBadge) {
+      if (totals.upiIn > 0 || totals.upiOut > 0) {
+        upiBadge.classList.remove('hidden');
+        upiBadge.textContent = `📲 UPI Net: ${totals.upiNet >= 0 ? '+' : ''}₹${totals.upiNet}`;
+        if (upiBankStatsEl) {
+          const bankKeys = Object.keys(totals.upiByBank);
+          if (bankKeys.length > 0) {
+            upiBankStatsEl.classList.remove('hidden');
+            upiBankStatsEl.innerHTML = bankKeys.map(b => `<span class="badge badge-primary" style="font-size:0.66rem;">🏦 ${b}: ${totals.upiByBank[b] >= 0 ? '+' : ''}₹${totals.upiByBank[b]}</span>`).join('');
+          } else {
+            upiBankStatsEl.classList.add('hidden');
+          }
+        }
+      } else {
+        upiBadge.classList.add('hidden');
+        if (upiBankStatsEl) upiBankStatsEl.classList.add('hidden');
+      }
+    }
+
     const listEl = document.getElementById('log-list');
     const countEl = document.getElementById('log-count');
 
-    if (!shift || !shift.entries || shift.entries.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:12px;">Galla is idle. No entries logged.</div>`;
+    if (!displayShift || !displayShift.entries || displayShift.entries.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:12px;">${isPappa ? "Pappa's Shift is empty. Log entries above." : "Galla is idle. No entries logged."}</div>`;
       countEl.textContent = '0 entries';
       return;
     }
 
-    countEl.textContent = `${shift.entries.length} entries`;
-    listEl.innerHTML = shift.entries.map(e => {
-      let colorClass = 'c-primary';
-      let sign = '';
-      if (e.type === 'IN') { colorClass = 'c-green'; sign = '+'; }
-      if (e.type === 'OUT') { colorClass = 'c-red'; sign = '-'; }
+    countEl.textContent = `${displayShift.entries.length} entries`;
+    listEl.innerHTML = displayShift.entries.map((e, idx) => {
+      const colorClass = e.type === 'IN' ? 'c-green' : 'c-red';
+      const sign = e.type === 'IN' ? '+' : '-';
+      const bankLabel = e.bank ? ` • ${e.bank}` : '';
+      const modeBadge = e.mode === 'UPI' ? `<span class="badge badge-primary" style="font-size:0.6rem; padding:1px 5px; margin-left:5px;">📲 UPI${bankLabel}</span>` : '';
 
       return `
         <div class="log-item">
           <div>
-            <div class="log-desc">${e.desc}</div>
-            <div class="log-meta">${e.timestamp} • ${e.type === 'IN' ? 'Galla Inflow' : 'Galla Outflow'}</div>
+            <div class="log-desc">${e.desc}${modeBadge}</div>
+            <div class="log-meta">${e.timestamp} • ${e.type === 'IN' ? 'Inflow' : 'Outflow'}</div>
           </div>
-          <div style="font-weight:800; font-size: 0.95rem;" class="${colorClass}">
-            ${sign}₹${e.amount}
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-weight:800; font-size:0.95rem;" class="${colorClass}">${sign}₹${e.amount}</span>
+            <button class="btn btn-sm" tabindex="-1" style="padding:2px 5px; font-size:0.68rem; color:var(--muted);" onclick="editShiftEntry(${idx})" title="Edit">✏️</button>
+            <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteShiftEntry(${idx})" title="Delete">✕</button>
           </div>
         </div>
       `;
@@ -2029,47 +2736,42 @@
     if (disc > 0) statusText = `+₹${disc} Extra in Galla`;
     if (disc < 0) statusText = `-₹${Math.abs(disc)} Short in Galla`;
 
-    let report = `📊 *GALLA SHIFT AUDIT REPORT*\n`;
-    report += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    report += `🟢 *Check-In:* ${s.checkinTime}\n`;
-    report += `🔴 *Check-Out:* ${s.checkoutTime || 'Closed'}\n`;
-    report += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    report += `💵 *Opening Cash Float:* ₹${s.openingCash || 0}\n`;
-    report += `📈 *Total Cash In (Aaya):* ₹${s.totalIn || 0}\n`;
-    report += `📉 *Total Cash Out (Diya):* ₹${s.totalOut || 0}\n`;
+    let report = `📊 *GALLA SHIFT AUDIT REPORT*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    report += `🟢 *Check-In:* ${s.checkinTime}\n🔴 *Check-Out:* ${s.checkoutTime || 'Closed'}\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    report += `💵 *Opening Cash Float:* ₹${s.openingCash || 0}\n📈 *Total Cash In:* ₹${s.totalIn || 0}\n📉 *Total Cash Out:* ₹${s.totalOut || 0}\n`;
     report += `⚖️ *Expected Galla:* ₹${s.expectedCash ?? (s.openingCash + (s.totalIn||0) - (s.totalOut||0))}\n`;
-    report += `🧾 *Physical Counted:* ₹${s.actualCashCounted ?? 'N/A'}\n`;
-    report += `📌 *Tally Status:* ${statusText}\n`;
-    report += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    report += `📝 *MOVEMENT ENTRIES LOG (${s.entries ? s.entries.length : 0})*\n`;
+    report += `🧾 *Physical Counted:* ₹${s.actualCashCounted ?? 'N/A'}\n📌 *Tally Status:* ${statusText}\n`;
+    if (s.upiNet) report += `📲 *Total UPI Net:* ₹${s.upiNet}\n`;
+    report += `━━━━━━━━━━━━━━━━━━━━━\n📝 *MOVEMENT ENTRIES LOG (${s.entries ? s.entries.length : 0})*\n`;
 
-    if (!s.entries || s.entries.length === 0) {
-      report += `_No movement entries recorded._\n`;
-    } else {
-      s.entries.forEach((e, i) => {
-        const sign = e.type === 'IN' ? '+₹' : '-₹';
-        report += `${i + 1}. [${e.timestamp.split(', ')[1] || e.timestamp}] ${e.desc} ➔ *${sign}${e.amount}*\n`;
-      });
-    }
-    report += `━━━━━━━━━━━━━━━━━━━━━\n`;
-    report += `_Generated via Daily Galla InOut Ledger_`;
+    if (!s.entries || s.entries.length === 0) report += `_No movement entries recorded._\n`;
+    else s.entries.forEach((e, i) => {
+      const sign = e.type === 'IN' ? '+₹' : '-₹';
+      const mTag = e.mode === 'UPI' ? ` [UPI${e.bank ? ' • ' + e.bank : ''}]` : '';
+      report += `${i + 1}. [${e.timestamp.split(', ')[1] || e.timestamp}] ${e.desc}${mTag} ➔ *${sign}${e.amount}*\n`;
+    });
+    report += `━━━━━━━━━━━━━━━━━━━━━\n_Generated via Daily Galla InOut Ledger_`;
 
-    const encoded = encodeURIComponent(report);
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(report)}`, '_blank');
   }
 
   function highlightText(text, query) {
     if (!query) return text;
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${escaped})`, 'gi');
-    return text.toString().replace(regex, `<mark class="match-hl">$1</mark>`);
+    return text.toString().replace(new RegExp(`(${escaped})`, 'gi'), `<mark class="match-hl">$1</mark>`);
   }
 
-  // ==================== GULLAK 1% SAVINGS LOGIC ====================
+  // ==================== GULLAK (CASH + UPI) & ANALYTICS ====================
   function getShiftGullakAmount(shift) {
     const baseAmt = Number(shift.actualCashCounted ?? (shift.expectedCash || 0));
     if (!baseAmt || baseAmt <= 0) return 0;
     return Math.round(baseAmt * 0.01);
+  }
+
+  function getShiftUpiGullakAmount(shift) {
+    const upiAmt = Number(shift.upiNet || 0);
+    if (!upiAmt || upiAmt <= 0) return 0;
+    return Math.round(upiAmt * 0.01);
   }
 
   function toggleShiftGullak(idx, isChecked) {
@@ -2081,29 +2783,107 @@
     pushToGitHub();
   }
 
+  function toggleShiftUpiGullak(idx, isChecked) {
+    const history = appState.history || [];
+    if (!history[idx]) return;
+    history[idx].upiGullakDone = Boolean(isChecked);
+    persistLocalState();
+    renderHistory();
+    pushToGitHub();
+  }
+
   function updateGullakSummaryBanner() {
     const history = appState.history || [];
-    let savedTotal = 0;
-    let pendingTotal = 0;
-    let doneCount = 0;
+    let savedTotal = 0, pendingTotal = 0, doneCount = 0;
+    let upiSaved = 0, upiPending = 0;
 
     history.forEach(s => {
       const gAmt = getShiftGullakAmount(s);
-      if (s.gullakDone) {
-        savedTotal += gAmt;
-        doneCount++;
-      } else {
-        pendingTotal += gAmt;
+      if (s.gullakDone) { savedTotal += gAmt; doneCount++; }
+      else pendingTotal += gAmt;
+
+      const ugAmt = getShiftUpiGullakAmount(s);
+      if (ugAmt > 0) {
+        if (s.upiGullakDone) upiSaved += ugAmt;
+        else upiPending += ugAmt;
       }
     });
 
-    const totalEl = document.getElementById('gullak-total-val');
-    const pendingEl = document.getElementById('gullak-pending-val');
-    const metaEl = document.getElementById('gullak-meta-text');
+    document.getElementById('gullak-total-val').textContent = `₹${savedTotal}`;
+    document.getElementById('gullak-pending-val').textContent = `Pending: ₹${pendingTotal}`;
+    document.getElementById('gullak-meta-text').textContent = `${doneCount} of ${history.length} shifts saved in Cash Gullak`;
 
-    if (totalEl) totalEl.textContent = `₹${savedTotal}`;
-    if (pendingEl) pendingEl.textContent = `Pending: ₹${pendingTotal}`;
-    if (metaEl) metaEl.textContent = `${doneCount} of ${history.length} shifts saved in Gullak`;
+    const upiMetaEl = document.getElementById('upi-gullak-meta-text');
+    if (upiMetaEl) {
+      upiMetaEl.textContent = `📲 UPI Gullak (1%): ₹${upiSaved} (Pending: ₹${upiPending})`;
+    }
+  }
+
+  function updateAnalyticsSummary() {
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const monthPrefix = todayIso.slice(0, 7);
+    const monthLabel = now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    document.getElementById('analytics-month-label').textContent = monthLabel;
+
+    let tIn = 0, tOut = 0, mIn = 0, mOut = 0;
+    let catChai = 0, catParty = 0, catDb = 0, catMisc = 0;
+    const monthDaysSet = new Set();
+
+    const allShifts = [...(appState.history || [])];
+    if (appState.currentShift) allShifts.push(appState.currentShift);
+
+    allShifts.forEach(s => {
+      (s.entries || []).forEach(e => {
+        if (e.mode === 'UPI') return;
+        const iso = getItemIsoDate(e);
+        if (iso === todayIso) {
+          if (e.type === 'IN') tIn += e.amount;
+          else tOut += e.amount;
+        }
+        if (iso.startsWith(monthPrefix)) {
+          monthDaysSet.add(iso);
+          if (e.type === 'IN') mIn += e.amount;
+          else {
+            mOut += e.amount;
+            const d = (e.desc || '').toLowerCase();
+            if (d.includes('chai')) catChai += e.amount;
+            else if (d.startsWith('party:')) catParty += e.amount;
+            else if (d === 'db' || d.includes('daan')) catDb += e.amount;
+            else catMisc += e.amount;
+          }
+        }
+      });
+    });
+
+    const tNet = tIn - tOut;
+    const mNet = mIn - mOut;
+    const tEl = document.getElementById('an-today-net');
+    tEl.textContent = `${tNet >= 0 ? '+' : ''}₹${tNet}`;
+    tEl.className = tNet >= 0 ? 'c-green' : 'c-red';
+    document.getElementById('an-today-sub').textContent = `In: ₹${tIn} | Out: ₹${tOut}`;
+
+    const mEl = document.getElementById('an-month-net');
+    mEl.textContent = `${mNet >= 0 ? '+' : ''}₹${mNet}`;
+    mEl.className = mNet >= 0 ? 'c-green' : 'c-red';
+    document.getElementById('an-month-sub').textContent = `In: ₹${mIn} | Out: ₹${mOut}`;
+
+    document.getElementById('an-expense-cats').innerHTML = `
+      <span class="badge badge-amber">☕ Chai: ₹${catChai}</span>
+      <span class="badge badge-primary">🏢 Party: ₹${catParty}</span>
+      <span class="badge badge-red">🪙 DB: ₹${catDb}</span>
+      <span class="badge badge-closed">📦 Misc: ₹${catMisc}</span>
+    `;
+
+    const activeDays = monthDaysSet.size || 1;
+    const avgDay = Math.round(mNet / activeDays);
+    let highestShift = 0;
+    (appState.history || []).forEach(s => {
+      const val = Number(s.actualCashCounted ?? (s.expectedCash || 0));
+      if (val > highestShift) highestShift = val;
+    });
+    document.getElementById('an-avg-day').textContent = `${avgDay >= 0 ? '+' : ''}₹${avgDay}`;
+    document.getElementById('an-best-shift').textContent = `₹${highestShift}`;
   }
 
   function renderHistory() {
@@ -2113,6 +2893,7 @@
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
     updateGullakSummaryBanner();
+    updateAnalyticsSummary();
 
     if (history.length === 0) {
       container.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">Koi purani shift archive me nahi hai.</div>`;
@@ -2123,10 +2904,7 @@
     const htmlCards = history.map((s, idx) => {
       let hasMatchingEntry = false;
       if (query) {
-        hasMatchingEntry = (s.entries || []).some(e => 
-          (e.desc && e.desc.toLowerCase().includes(query)) || 
-          (e.amount && e.amount.toString().includes(query))
-        );
+        hasMatchingEntry = (s.entries || []).some(e => (e.desc && e.desc.toLowerCase().includes(query)) || (e.amount && e.amount.toString().includes(query)) || (e.bank && e.bank.toLowerCase().includes(query)));
         if (!hasMatchingEntry) return '';
       }
 
@@ -2139,9 +2917,22 @@
       const checkInDisp = s.checkinTime || 'N/A';
       const checkOutDisp = s.checkoutTime ? s.checkoutTime.split(', ')[1] || s.checkoutTime : 'Closed';
       const shouldAutoOpen = query && hasMatchingEntry;
-
       const gullakAmt = getShiftGullakAmount(s);
       const isGullakDone = Boolean(s.gullakDone);
+
+      const upiGullakAmt = getShiftUpiGullakAmount(s);
+      const isUpiGullakDone = Boolean(s.upiGullakDone);
+      const upiGullakRow = upiGullakAmt > 0 ? `
+        <div class="gullak-row" onclick="event.stopPropagation()">
+          <span style="color:var(--muted);">
+            📲 UPI Gullak (1% of ₹${s.upiNet}): <strong class="${isUpiGullakDone ? 'c-primary' : 'c-amber'}">₹${upiGullakAmt}</strong>
+          </span>
+          <label class="gullak-check-label ${isUpiGullakDone ? 'done-upi' : ''}">
+            <input type="checkbox" ${isUpiGullakDone ? 'checked' : ''} onchange="toggleShiftUpiGullak(${idx}, this.checked)" style="accent-color:var(--primary);" />
+            ${isUpiGullakDone ? '✓ UPI Saved' : 'Save UPI'}
+          </label>
+        </div>
+      ` : '';
 
       return `
         <div class="history-card ${shouldAutoOpen ? 'active-card-open' : ''}" id="hist-card-${idx}" onclick="toggleHistoryDetails(${idx})">
@@ -2162,16 +2953,16 @@
             </div>
           </div>
 
-          <!-- Gullak 1% Savings Row -->
           <div class="gullak-row" onclick="event.stopPropagation()">
             <span style="color:var(--muted);">
-              🏺 Gullak Savings (1%): <strong class="${isGullakDone ? 'c-green' : 'c-amber'}">₹${gullakAmt}</strong>
+              🏺 Cash Gullak (1%): <strong class="${isGullakDone ? 'c-green' : 'c-amber'}">₹${gullakAmt}</strong>
             </span>
             <label class="gullak-check-label ${isGullakDone ? 'done' : ''}">
               <input type="checkbox" ${isGullakDone ? 'checked' : ''} onchange="toggleShiftGullak(${idx}, this.checked)" />
               ${isGullakDone ? '✓ Gullak Done' : 'Mark Done'}
             </label>
           </div>
+          ${upiGullakRow}
 
           <div id="hist-detail-${idx}" class="history-details ${shouldAutoOpen ? 'open' : ''}" onclick="event.stopPropagation()">
             <div class="flex-between" style="margin-bottom:8px;">
@@ -2183,17 +2974,14 @@
               : s.entries.map(e => {
                 const descHighlighted = highlightText(e.desc, query);
                 const amtHighlighted = highlightText(e.amount, query);
-                const isItemMatch = query && ((e.desc && e.desc.toLowerCase().includes(query)) || (e.amount && e.amount.toString().includes(query)));
+                const isItemMatch = query && ((e.desc && e.desc.toLowerCase().includes(query)) || (e.amount && e.amount.toString().includes(query)) || (e.bank && e.bank.toLowerCase().includes(query)));
+                const bLabel = e.bank ? ` • ${highlightText(e.bank, query)}` : '';
+                const mTag = e.mode === 'UPI' ? `<span class="badge badge-primary" style="font-size:0.58rem; padding:1px 4px; margin-left:4px;">UPI${bLabel}</span>` : '';
 
                 return `
                   <div class="log-item" style="padding:6px 0; ${isItemMatch ? 'background:rgba(245, 158, 11, 0.08); border-radius:6px; padding:6px 8px; margin:2px 0;' : ''}">
-                    <div>
-                      <div style="font-size:0.82rem; font-weight:600;">${descHighlighted}</div>
-                      <div style="font-size:0.7rem; color:var(--muted);">${e.timestamp}</div>
-                    </div>
-                    <div style="font-weight:700; font-size:0.85rem;" class="${e.type === 'IN' ? 'c-green' : 'c-red'}">
-                      ${e.type === 'IN' ? '+' : '-'}₹${amtHighlighted}
-                    </div>
+                    <div><div style="font-size:0.82rem; font-weight:600;">${descHighlighted}${mTag}</div><div style="font-size:0.7rem; color:var(--muted);">${e.timestamp}</div></div>
+                    <div style="font-weight:700; font-size:0.85rem;" class="${e.type === 'IN' ? 'c-green' : 'c-red'}">${e.type === 'IN' ? '+' : '-'}₹${amtHighlighted}</div>
                   </div>
                 `;
               }).join('')
@@ -2203,11 +2991,9 @@
       `;
     }).join('');
 
-    if (query && renderedCount === 0) {
-      container.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">Koi entry ya amount match nahi hua: "<b>${query}</b>"</div>`;
-    } else {
-      container.innerHTML = htmlCards;
-    }
+    container.innerHTML = (query && renderedCount === 0)
+      ? `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">Koi entry ya amount match nahi hua: "<b>${query}</b>"</div>`
+      : htmlCards;
   }
 
   function toggleHistoryDetails(idx) {
