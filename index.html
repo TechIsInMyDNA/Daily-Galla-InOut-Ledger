@@ -456,8 +456,8 @@
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="input-group">
+      <div id="tx-row-main" class="grid-2">
+        <div id="tx-type-group" class="input-group">
           <label>Type [+ / -]</label>
           <select id="tx-type" tabindex="1">
             <option value="IN">Cash IN (Aaya) [+]</option>
@@ -539,6 +539,10 @@
       <div class="quick-stats-line">
         <span>📈 Avg/Day (Month): <strong id="an-avg-day" class="c-primary">₹0</strong></span>
         <span>🏆 Highest Shift: <strong id="an-best-shift" class="c-green">₹0</strong></span>
+      </div>
+      <div class="quick-stats-line" style="margin-top:4px; padding-top:4px; border-top:none;">
+        <span>📲 UPI Avg/Day: <strong id="an-upi-avg-day" class="c-primary">₹0</strong></span>
+        <span>🏆 Highest UPI: <strong id="an-upi-best-shift" class="c-primary">₹0</strong></span>
       </div>
     </div>
 
@@ -1257,14 +1261,20 @@
     const cashBtn = document.getElementById('mode-cash-btn');
     const upiBtn = document.getElementById('mode-upi-btn');
     const bankContainer = document.getElementById('upi-bank-container');
+    const typeGroup = document.getElementById('tx-type-group');
+    const rowMain = document.getElementById('tx-row-main');
     if (mode === 'UPI') {
       cashBtn.className = 'mode-pill';
       upiBtn.className = 'mode-pill active-upi';
       if (bankContainer) bankContainer.classList.remove('hidden');
+      if (typeGroup) typeGroup.classList.add('hidden');
+      if (rowMain) rowMain.classList.remove('grid-2');
     } else {
       cashBtn.className = 'mode-pill active-cash';
       upiBtn.className = 'mode-pill';
       if (bankContainer) bankContainer.classList.add('hidden');
+      if (typeGroup) typeGroup.classList.remove('hidden');
+      if (rowMain) rowMain.classList.add('grid-2');
     }
   }
 
@@ -2433,9 +2443,11 @@
       }
     }
 
+    const txType = currentTxMode === 'UPI' ? 'IN' : document.getElementById('tx-type').value;
+
     target.entries.unshift({
       id: Date.now(),
-      type: document.getElementById('tx-type').value,
+      type: txType,
       mode: currentTxMode,
       bank: bankName || undefined,
       amount,
@@ -2830,13 +2842,22 @@
     let catChai = 0, catParty = 0, catDb = 0, catMisc = 0;
     const monthDaysSet = new Set();
 
+    let mUpiNet = 0;
+    const upiMonthDaysSet = new Set();
+
     const allShifts = [...(appState.history || [])];
     if (appState.currentShift) allShifts.push(appState.currentShift);
 
     allShifts.forEach(s => {
       (s.entries || []).forEach(e => {
-        if (e.mode === 'UPI') return;
         const iso = getItemIsoDate(e);
+        if (e.mode === 'UPI') {
+          if (iso.startsWith(monthPrefix)) {
+            upiMonthDaysSet.add(iso);
+            mUpiNet += (e.type === 'IN' ? e.amount : -e.amount);
+          }
+          return;
+        }
         if (iso === todayIso) {
           if (e.type === 'IN') tIn += e.amount;
           else tOut += e.amount;
@@ -2878,12 +2899,20 @@
     const activeDays = monthDaysSet.size || 1;
     const avgDay = Math.round(mNet / activeDays);
     let highestShift = 0;
+    let highestUpiShift = 0;
     (appState.history || []).forEach(s => {
       const val = Number(s.actualCashCounted ?? (s.expectedCash || 0));
       if (val > highestShift) highestShift = val;
+      const uVal = Number(s.upiNet || 0);
+      if (uVal > highestUpiShift) highestUpiShift = uVal;
     });
     document.getElementById('an-avg-day').textContent = `${avgDay >= 0 ? '+' : ''}₹${avgDay}`;
     document.getElementById('an-best-shift').textContent = `₹${highestShift}`;
+
+    const upiActiveDays = upiMonthDaysSet.size || 1;
+    const upiAvgDay = Math.round(mUpiNet / upiActiveDays);
+    document.getElementById('an-upi-avg-day').textContent = `₹${upiAvgDay}`;
+    document.getElementById('an-upi-best-shift').textContent = `₹${highestUpiShift}`;
   }
 
   function renderHistory() {
