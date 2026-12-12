@@ -31,7 +31,7 @@
     .btn-amber { background: var(--amber); color: #000; font-weight: 700; }
     .btn-wa { background: #25D366; color: #000; font-weight: 700; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
-    .tab-btn { flex: 1; padding: 8px 2px; background: transparent; border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-weight: 700; font-size: 0.62rem; cursor: pointer; text-align: center; line-height: 1.2; }
+    .tab-btn { flex: 1; padding: 8px 1px; background: transparent; border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-weight: 700; font-size: 0.58rem; cursor: pointer; text-align: center; line-height: 1.2; }
     .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); }
     .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
@@ -267,6 +267,40 @@
       font-size: 0.72rem;
       color: var(--muted);
     }
+
+    /* Denomination Tab Styles */
+    .denom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .denom-lbl {
+      width: 92px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--amber);
+    }
+    .denom-lbl.coin {
+      color: var(--primary);
+    }
+    .denom-inp {
+      flex: 1;
+      padding: 7px 8px;
+      font-size: 0.92rem;
+      text-align: center;
+    }
+    .denom-sub {
+      width: 88px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -317,7 +351,7 @@
     </div>
   </div>
 
-  <!-- 7-Tab Switcher -->
+  <!-- 8-Tab Switcher -->
   <div style="display:flex; gap:3px;">
     <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
     <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
@@ -326,6 +360,7 @@
     <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
     <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
     <button id="tab-emp-btn" class="tab-btn" onclick="switchTab('emp')">👥 Emp<br>[E] (<span id="emp-total-badge">₹0</span>)</button>
+    <button id="tab-denom-btn" class="tab-btn" onclick="switchTab('denom')">💵 Notes<br>[N] (<span id="denom-count-badge">0</span>)</button>
   </div>
 
   <!-- ================= TAB 1: ACTIVE SHIFT VIEW ================= -->
@@ -1041,6 +1076,68 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= TAB 8: CASH DENOMINATIONS (NOTES & COINS) ================= -->
+  <div id="view-denom" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:0.98rem; color:var(--amber);">💵 CASH DENOMINATION COUNTER</h3>
+          <div style="font-size:0.72rem; color:var(--muted);">Shortcut: [N] | Tab se Notes & Coins rotate karein</div>
+        </div>
+        <button class="btn btn-sm" tabindex="-1" onclick="resetDenomFields()" style="border:1px solid var(--card-border);">↺ Reset</button>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:12px;">
+        <div class="stat-box">
+          <label>Notes Total</label>
+          <div id="dn-notes-total" class="stat-val c-amber">₹0</div>
+        </div>
+        <div class="stat-box">
+          <label>Coins Total</label>
+          <div id="dn-coins-total" class="stat-val c-primary">₹0</div>
+        </div>
+        <div class="stat-box" style="border-color: rgba(16, 185, 129, 0.4);">
+          <label style="color: var(--green);">Grand Total</label>
+          <div id="dn-grand-total" class="stat-val c-green">₹0</div>
+        </div>
+      </div>
+
+      <label style="display:block; margin-bottom:6px;">Notes (₹500 to ₹5)</label>
+      <div class="denom-row"><span class="denom-lbl">Note ₹500 ×</span><input type="number" id="dn-n500" class="denom-inp" tabindex="60" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n500" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹200 ×</span><input type="number" id="dn-n200" class="denom-inp" tabindex="61" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n200" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹100 ×</span><input type="number" id="dn-n100" class="denom-inp" tabindex="62" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n100" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹50 ×</span><input type="number" id="dn-n50" class="denom-inp" tabindex="63" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n50" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹20 ×</span><input type="number" id="dn-n20" class="denom-inp" tabindex="64" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n20" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹10 ×</span><input type="number" id="dn-n10" class="denom-inp" tabindex="65" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n10" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl">Note ₹5 ×</span><input type="number" id="dn-n5" class="denom-inp" tabindex="66" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-n5" class="denom-sub">₹0</span></div>
+
+      <label style="display:block; margin:10px 0 6px;">Coins (₹20 to ₹1)</label>
+      <div class="denom-row"><span class="denom-lbl coin">Coin ₹20 ×</span><input type="number" id="dn-c20" class="denom-inp" tabindex="67" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-c20" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl coin">Coin ₹10 ×</span><input type="number" id="dn-c10" class="denom-inp" tabindex="68" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-c10" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl coin">Coin ₹5 ×</span><input type="number" id="dn-c5" class="denom-inp" tabindex="69" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-c5" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl coin">Coin ₹2 ×</span><input type="number" id="dn-c2" class="denom-inp" tabindex="70" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-c2" class="denom-sub">₹0</span></div>
+      <div class="denom-row"><span class="denom-lbl coin">Coin ₹1 ×</span><input type="number" id="dn-c1" class="denom-inp" tabindex="71" placeholder="0" oninput="recalcDenomTab()" /><span id="dn-sub-c1" class="denom-sub">₹0</span></div>
+
+      <div class="input-group" style="margin-top:10px; margin-bottom:10px;">
+        <label>Note / Shift Label (Optional)</label>
+        <input type="text" id="dn-note-input" tabindex="72" placeholder="e.g. Night Galla Count / Bank Deposit" autocomplete="off" />
+      </div>
+
+      <button id="btn-denom-save" class="btn btn-green" tabindex="73" style="width:100%;" onclick="saveDenomLog()">✓ Save Denomination Log & Reset</button>
+    </div>
+
+    <!-- Saved Denomination Logs -->
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <h3 style="font-size:0.9rem;">📜 Saved Cash Denomination Logs</h3>
+        <span id="denom-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
+      </div>
+      <div id="denom-logs-list">
+        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi denomination log save nahi hai.</div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1152,7 +1249,8 @@
     dbLedger: { defaultCoin: 2, logs: [] },
     partyPayments: { logs: [], cdLogs: [] },
     udhaarList: [],
-    empExpenses: { logs: [] }
+    empExpenses: { logs: [] },
+    denomLogs: []
   };
   let fileSha = null;
   let isSyncing = false;
@@ -1162,6 +1260,21 @@
   let currentTxMode = 'CASH';
   let lastDeletedEntry = null;
   let undoTimer = null;
+
+  const DENOM_ITEMS = [
+    { id: 'n500', val: 500, label: 'Note ₹500', kind: 'NOTE' },
+    { id: 'n200', val: 200, label: 'Note ₹200', kind: 'NOTE' },
+    { id: 'n100', val: 100, label: 'Note ₹100', kind: 'NOTE' },
+    { id: 'n50', val: 50, label: 'Note ₹50', kind: 'NOTE' },
+    { id: 'n20', val: 20, label: 'Note ₹20', kind: 'NOTE' },
+    { id: 'n10', val: 10, label: 'Note ₹10', kind: 'NOTE' },
+    { id: 'n5', val: 5, label: 'Note ₹5', kind: 'NOTE' },
+    { id: 'c20', val: 20, label: 'Coin ₹20', kind: 'COIN' },
+    { id: 'c10', val: 10, label: 'Coin ₹10', kind: 'COIN' },
+    { id: 'c5', val: 5, label: 'Coin ₹5', kind: 'COIN' },
+    { id: 'c2', val: 2, label: 'Coin ₹2', kind: 'COIN' },
+    { id: 'c1', val: 1, label: 'Coin ₹1', kind: 'COIN' }
+  ];
 
   function blurActiveElement() {
     if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -1195,6 +1308,10 @@
   function ensureEmpState() {
     if (!appState.empExpenses) appState.empExpenses = { logs: [] };
     if (!Array.isArray(appState.empExpenses.logs)) appState.empExpenses.logs = [];
+  }
+
+  function ensureDenomState() {
+    if (!Array.isArray(appState.denomLogs)) appState.denomLogs = [];
   }
 
   function ensurePappaState() {
@@ -1284,7 +1401,7 @@
 
   function switchTab(tab) {
     activeTab = tab;
-    ['active', 'history', 'chai', 'db', 'party', 'udhaar', 'emp'].forEach(t => {
+    ['active', 'history', 'chai', 'db', 'party', 'udhaar', 'emp', 'denom'].forEach(t => {
       document.getElementById(`view-${t}`).classList.add('hidden');
       document.getElementById(`tab-${t}-btn`).classList.remove('active');
     });
@@ -1312,6 +1429,9 @@
     } else if (tab === 'emp') {
       renderEmpUI();
       setTimeout(() => { const el = document.getElementById('emp-name-input'); if (el) el.focus(); }, 100);
+    } else if (tab === 'denom') {
+      renderDenomUI();
+      setTimeout(() => { const el = document.getElementById('dn-n500'); if (el) el.focus(); }, 100);
     }
   }
 
@@ -1465,6 +1585,10 @@
     const empAmtInput = document.getElementById('emp-amount-input');
     const empNoteInput = document.getElementById('emp-note-input');
 
+    const firstDenomInp = document.getElementById('dn-n500');
+    const denomNoteInp = document.getElementById('dn-note-input');
+    const denomSaveBtn = document.getElementById('btn-denom-save');
+
     amtInput.addEventListener('blur', () => {
       const calc = evaluateMathInput(amtInput.value);
       if (calc !== '') amtInput.value = calc;
@@ -1546,6 +1670,33 @@
       empNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addEmpExpense(); } });
     }
 
+    // Denomination Tab Rotation & Enter-to-Next
+    const denomFieldIds = [...DENOM_ITEMS.map(d => `dn-${d.id}`), 'dn-note-input'];
+    denomFieldIds.forEach((fid, idx) => {
+      const el = document.getElementById(fid);
+      if (!el) return;
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (idx < denomFieldIds.length - 1) {
+            const nextEl = document.getElementById(denomFieldIds[idx + 1]);
+            if (nextEl) nextEl.focus();
+          } else {
+            saveDenomLog();
+          }
+        }
+      });
+    });
+
+    if (firstDenomInp && denomSaveBtn) {
+      firstDenomInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); denomSaveBtn.focus(); }
+      });
+      denomSaveBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); firstDenomInp.focus(); }
+      });
+    }
+
     window.addEventListener('keydown', (e) => {
       const activeEl = document.activeElement;
       const isInputActive = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
@@ -1577,6 +1728,7 @@
       if (key === 'p' && activeTab !== 'chai') { e.preventDefault(); switchTab('party'); return; }
       if (key === 'u' && activeTab !== 'chai') { e.preventDefault(); switchTab('udhaar'); return; }
       if (key === 'e') { e.preventDefault(); switchTab('emp'); return; }
+      if (key === 'n') { e.preventDefault(); switchTab('denom'); return; }
 
       if (activeTab === 'party') {
         if (key === 'q') { e.preventDefault(); switchPartySubTab('OUT', true); return; }
@@ -1642,6 +1794,7 @@
         ensurePartyState();
         ensureUdhaarState();
         ensureEmpState();
+        ensureDenomState();
         renderUI();
         renderHistory();
         renderChaiUI();
@@ -1649,6 +1802,7 @@
         renderPartyUI();
         renderUdhaarUI();
         renderEmpUI();
+        renderDenomUI();
       }
     } catch (e) {}
   }
@@ -1732,6 +1886,7 @@
       ensurePartyState();
       ensureUdhaarState();
       ensureEmpState();
+      ensureDenomState();
       persistLocalState();
       document.getElementById('sync-status').textContent = `● Live Synced (${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})})`;
       renderUI();
@@ -1741,6 +1896,7 @@
       renderPartyUI();
       renderUdhaarUI();
       renderEmpUI();
+      renderDenomUI();
     } catch (decErr) {
       document.getElementById('sync-status').textContent = 'Passphrase Incorrect';
     }
@@ -1863,9 +2019,165 @@
     appState.dbLedger.logs.forEach(d => {
       rows.push(['DB', d.timestamp, 'OUT', 'CASH', d.amount, 'Daan Bhikari']);
     });
+    ensureDenomState();
+    appState.denomLogs.forEach(dn => {
+      rows.push(['Cash Denomination', dn.timestamp, 'COUNT', 'CASH', dn.grandTotal, `${dn.note || ''} | ${dn.breakdownText || ''}`]);
+    });
 
     const csvStr = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     downloadFile(`Galla_Ledger_${getTimestampTag()}.csv`, csvStr, 'text/csv;charset=utf-8;');
+  }
+
+  // ==================== CASH DENOMINATION TAB FUNCTIONS ====================
+  function recalcDenomTab() {
+    let notesTotal = 0;
+    let coinsTotal = 0;
+
+    DENOM_ITEMS.forEach(item => {
+      const inp = document.getElementById(`dn-${item.id}`);
+      const subEl = document.getElementById(`dn-sub-${item.id}`);
+      const count = Math.max(0, parseInt(inp ? inp.value : 0) || 0);
+      const sub = count * item.val;
+      if (subEl) subEl.textContent = `₹${sub}`;
+      if (item.kind === 'NOTE') notesTotal += sub;
+      else coinsTotal += sub;
+    });
+
+    document.getElementById('dn-notes-total').textContent = `₹${notesTotal}`;
+    document.getElementById('dn-coins-total').textContent = `₹${coinsTotal}`;
+    document.getElementById('dn-grand-total').textContent = `₹${notesTotal + coinsTotal}`;
+  }
+
+  function resetDenomFields() {
+    DENOM_ITEMS.forEach(item => {
+      const inp = document.getElementById(`dn-${item.id}`);
+      const subEl = document.getElementById(`dn-sub-${item.id}`);
+      if (inp) inp.value = '';
+      if (subEl) subEl.textContent = '₹0';
+    });
+    const noteInp = document.getElementById('dn-note-input');
+    if (noteInp) noteInp.value = '';
+    document.getElementById('dn-notes-total').textContent = '₹0';
+    document.getElementById('dn-coins-total').textContent = '₹0';
+    document.getElementById('dn-grand-total').textContent = '₹0';
+  }
+
+  function saveDenomLog() {
+    ensureDenomState();
+    let notesTotal = 0;
+    let coinsTotal = 0;
+    const parts = [];
+    const counts = {};
+
+    DENOM_ITEMS.forEach(item => {
+      const inp = document.getElementById(`dn-${item.id}`);
+      const count = Math.max(0, parseInt(inp ? inp.value : 0) || 0);
+      if (count > 0) {
+        const sub = count * item.val;
+        counts[item.id] = count;
+        if (item.kind === 'NOTE') {
+          notesTotal += sub;
+          parts.push(`₹${item.val}×${count}`);
+        } else {
+          coinsTotal += sub;
+          parts.push(`Coin ₹${item.val}×${count}`);
+        }
+      }
+    });
+
+    const grandTotal = notesTotal + coinsTotal;
+    if (grandTotal <= 0) {
+      alert("Kripya kam se kam ek note ya coin ki ginti daalein!");
+      return;
+    }
+
+    const noteInp = document.getElementById('dn-note-input');
+    const note = (noteInp && noteInp.value.trim()) ? noteInp.value.trim() : 'Cash Count';
+    const now = new Date();
+
+    appState.denomLogs.unshift({
+      id: Date.now(),
+      timestamp: formatDateTime(now),
+      dayKey: formatDayKey(now),
+      note,
+      notesTotal,
+      coinsTotal,
+      grandTotal,
+      counts,
+      breakdownText: parts.join(', ')
+    });
+
+    resetDenomFields();
+    blurActiveElement();
+    persistLocalState();
+    renderDenomUI();
+    pushToGitHub();
+  }
+
+  function deleteDenomLog(id) {
+    if (!confirm("Kya aap is Denomination log ko delete karna chahte hain?")) return;
+    ensureDenomState();
+    appState.denomLogs = appState.denomLogs.filter(item => item.id !== id);
+    persistLocalState();
+    renderDenomUI();
+    pushToGitHub();
+  }
+
+  function shareDenomLogWA(id) {
+    ensureDenomState();
+    const item = appState.denomLogs.find(d => d.id === id);
+    if (!item) return;
+
+    let msg = `💵 *CASH DENOMINATION REPORT*\n`;
+    msg += `📅 *Date & Time:* ${item.timestamp}\n`;
+    if (item.note) msg += `📝 *Note:* ${item.note}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+
+    DENOM_ITEMS.forEach(meta => {
+      const c = item.counts ? (item.counts[meta.id] || 0) : 0;
+      if (c > 0) {
+        msg += `• ${meta.label} × ${c} = *₹${c * meta.val}*\n`;
+      }
+    });
+
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `💴 *Notes Total:* ₹${item.notesTotal}\n`;
+    msg += `🪙 *Coins Total:* ₹${item.coinsTotal}\n`;
+    msg += `💰 *GRAND TOTAL:* *₹${item.grandTotal}*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `_Daily Galla InOut Ledger_`;
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function renderDenomUI() {
+    ensureDenomState();
+    const logs = appState.denomLogs;
+    document.getElementById('denom-count-badge').textContent = `${logs.length}`;
+    document.getElementById('denom-log-count').textContent = `${logs.length} logs`;
+
+    const listEl = document.getElementById('denom-logs-list');
+    if (logs.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi denomination log save nahi hai.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = logs.map(item => `
+      <div class="log-item" style="align-items:flex-start;">
+        <div style="flex:1; padding-right:8px;">
+          <div class="log-desc">💵 ${item.note || 'Cash Count'} <span style="font-size:0.72rem; color:var(--muted);">(${item.timestamp})</span></div>
+          <div class="log-meta" style="color:var(--text); margin-top:3px;">${item.breakdownText || ''}</div>
+          <div class="log-meta">Notes: ₹${item.notesTotal} | Coins: ₹${item.coinsTotal}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+          <span style="font-weight:900; font-size:0.95rem;" class="c-green">₹${item.grandTotal}</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-wa btn-sm" tabindex="-1" style="padding:2px 7px; font-size:0.68rem;" onclick="shareDenomLogWA(${item.id})">📤 WA</button>
+            <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteDenomLog(${item.id})">✕</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
   }
 
   // ==================== EMPLOYEE EXPENSE FUNCTIONS ====================
