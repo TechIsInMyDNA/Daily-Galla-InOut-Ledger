@@ -737,8 +737,8 @@
 
     <!-- Sub-Tab Switcher inside Party Tab -->
     <div class="mode-pill-group" style="margin-bottom:0;">
-      <button type="button" id="party-sub-out-btn" class="mode-pill active-out" tabindex="-1" onclick="switchPartySubTab('OUT')">💸 Cash OUT (Diya)</button>
-      <button type="button" id="party-sub-cd-btn" class="mode-pill" tabindex="-1" onclick="switchPartySubTab('CD')">💵 Extra CD IN (Aaya)</button>
+      <button type="button" id="party-sub-out-btn" class="mode-pill active-out" tabindex="-1" onclick="switchPartySubTab('OUT', true)">💸 Cash OUT (Diya) [Q]</button>
+      <button type="button" id="party-sub-cd-btn" class="mode-pill" tabindex="-1" onclick="switchPartySubTab('CD', true)">💵 Extra CD IN (Aaya) [W]</button>
     </div>
 
     <!-- SUB-TAB A: PARTY CASH OUT (DIYA) -->
@@ -747,7 +747,7 @@
         <div class="flex-between" style="margin-bottom:10px;">
           <div>
             <h3 style="font-size:0.98rem; color:var(--primary);">🏢 PARTY PAYMENT (CASH OUT)</h3>
-            <div style="font-size:0.72rem; color:var(--muted);">Cash Out from Active/Pappa Shift + Party-Wise Hisaab</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Keys: [Q] Cash OUT | [W] Extra CD IN | Tab to Rotate</div>
           </div>
           <span id="party-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
         </div>
@@ -779,13 +779,13 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <input type="checkbox" id="party-sync-galla" checked tabindex="33" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <input type="checkbox" id="party-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
           <label for="party-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
             Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
           </label>
         </div>
 
-        <button id="btn-party-save" class="btn btn-red" tabindex="34" style="width:100%;" onclick="addPartyPayment()">✓ Save Party Cash Payment</button>
+        <button id="btn-party-save" class="btn btn-red" tabindex="33" style="width:100%;" onclick="addPartyPayment()">✓ Save Party Cash Payment</button>
       </div>
 
       <div class="card">
@@ -798,6 +798,7 @@
           <input
             type="text"
             id="party-search-input"
+            tabindex="-1"
             placeholder="🔍 Filter by Party Name, Note, or Amount..."
             oninput="renderPartyUI()"
             style="background: #090d16; font-size: 0.85rem;"
@@ -828,7 +829,7 @@
         <div class="flex-between" style="margin-bottom:10px;">
           <div>
             <h3 style="font-size:0.98rem; color:var(--green);">💵 PARTY EXTRA CD IN (CASH AAYA)</h3>
-            <div style="font-size:0.72rem; color:var(--muted);">Active/Pappa Shift ho toh auto Cash IN, warna record me save</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Keys: [Q] Cash OUT | [W] Extra CD IN | Tab to Rotate</div>
           </div>
           <span id="party-cd-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
         </div>
@@ -860,13 +861,13 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <input type="checkbox" id="party-cd-sync-galla" checked tabindex="38" style="width:16px; height:16px; accent-color:var(--green);" />
+          <input type="checkbox" id="party-cd-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--green);" />
           <label for="party-cd-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
             Active Shift / Pappa Shift ke Galla Cash IN me auto-plus karein
           </label>
         </div>
 
-        <button id="btn-party-cd-save" class="btn btn-green" tabindex="39" style="width:100%;" onclick="addPartyCdIn()">✓ Save Party Extra CD IN</button>
+        <button id="btn-party-cd-save" class="btn btn-green" tabindex="38" style="width:100%;" onclick="addPartyCdIn()">✓ Save Party Extra CD IN</button>
       </div>
 
       <div class="card">
@@ -879,6 +880,7 @@
           <input
             type="text"
             id="party-cd-search-input"
+            tabindex="-1"
             placeholder="🔍 Filter CD IN by Party Name, Note, or Amount..."
             oninput="renderPartyUI()"
             style="background: #090d16; font-size: 0.85rem;"
@@ -1313,7 +1315,7 @@
     }
   }
 
-  function switchPartySubTab(sub) {
+  function switchPartySubTab(sub, shouldFocus = false) {
     partySubTab = sub;
     const outBtn = document.getElementById('party-sub-out-btn');
     const cdBtn = document.getElementById('party-sub-cd-btn');
@@ -1332,6 +1334,13 @@
       cdView.classList.add('hidden');
     }
     renderPartyUI();
+    if (shouldFocus) {
+      setTimeout(() => {
+        const targetId = sub === 'CD' ? 'party-cd-name-input' : 'party-name-input';
+        const el = document.getElementById(targetId);
+        if (el) el.focus();
+      }, 40);
+    }
   }
 
   function formatDateTime(date = new Date()) {
@@ -1441,10 +1450,12 @@
     const partyNameInput = document.getElementById('party-name-input');
     const partyAmtInput = document.getElementById('party-amount-input');
     const partyNoteInput = document.getElementById('party-note-input');
+    const partySaveBtn = document.getElementById('btn-party-save');
 
     const partyCdNameInput = document.getElementById('party-cd-name-input');
     const partyCdAmtInput = document.getElementById('party-cd-amount-input');
     const partyCdNoteInput = document.getElementById('party-cd-note-input');
+    const partyCdSaveBtn = document.getElementById('btn-party-cd-save');
 
     const udhaarNameInput = document.getElementById('udhaar-name-input');
     const udhaarAmtInput = document.getElementById('udhaar-amount-input');
@@ -1496,18 +1507,30 @@
       if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); }
     });
 
-    if (partyNameInput && partyAmtInput && partyNoteInput) {
-      partyNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.focus(); } });
+    if (partyNameInput && partyAmtInput && partyNoteInput && partySaveBtn) {
+      partyNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.focus(); }
+        if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); partySaveBtn.focus(); }
+      });
       partyAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(partyAmtInput.value); if (calc !== '') partyAmtInput.value = calc; });
       partyAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.value = evaluateMathInput(partyAmtInput.value); partyNoteInput.focus(); } });
       partyNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPartyPayment(); } });
+      partySaveBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); partyNameInput.focus(); }
+      });
     }
 
-    if (partyCdNameInput && partyCdAmtInput && partyCdNoteInput) {
-      partyCdNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyCdAmtInput.focus(); } });
+    if (partyCdNameInput && partyCdAmtInput && partyCdNoteInput && partyCdSaveBtn) {
+      partyCdNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); partyCdAmtInput.focus(); }
+        if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); partyCdSaveBtn.focus(); }
+      });
       partyCdAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(partyCdAmtInput.value); if (calc !== '') partyCdAmtInput.value = calc; });
       partyCdAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyCdAmtInput.value = evaluateMathInput(partyCdAmtInput.value); partyCdNoteInput.focus(); } });
       partyCdNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPartyCdIn(); } });
+      partyCdSaveBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); partyCdNameInput.focus(); }
+      });
     }
 
     if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput) {
@@ -1554,6 +1577,12 @@
       if (key === 'p' && activeTab !== 'chai') { e.preventDefault(); switchTab('party'); return; }
       if (key === 'u' && activeTab !== 'chai') { e.preventDefault(); switchTab('udhaar'); return; }
       if (key === 'e') { e.preventDefault(); switchTab('emp'); return; }
+
+      if (activeTab === 'party') {
+        if (key === 'q') { e.preventDefault(); switchPartySubTab('OUT', true); return; }
+        if (key === 'w') { e.preventDefault(); switchPartySubTab('CD', true); return; }
+        return;
+      }
 
       if (activeTab === 'chai') {
         if (key === '1') { e.preventDefault(); addChaiCups(1); }
