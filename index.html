@@ -200,7 +200,7 @@
       cursor: pointer;
     }
 
-    /* Mode Toggle (Cash vs UPI) */
+    /* Mode Toggle (Cash vs UPI & Sub-tabs) */
     .mode-pill-group {
       display: flex;
       gap: 6px;
@@ -228,6 +228,11 @@
       border-color: var(--primary);
       background: rgba(56, 189, 248, 0.12);
       color: var(--primary);
+    }
+    .mode-pill.active-out {
+      border-color: var(--red);
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--red);
     }
 
     /* Undo Bar */
@@ -726,84 +731,175 @@
     </div>
   </div>
 
-  <!-- ================= TAB 5: PARTY PAYMENT LEDGER ================= -->
+  <!-- ================= TAB 5: PARTY PAYMENT & EXTRA CD IN LEDGER ================= -->
   <div id="view-party" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
-    <div class="card">
-      <div class="flex-between" style="margin-bottom:10px;">
-        <div>
-          <h3 style="font-size:0.98rem; color:var(--primary);">🏢 PARTY PAYMENT LEDGER</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Cash Out from Active/Pappa Shift + Party-Wise Hisaab</div>
-        </div>
-        <span id="party-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
-      </div>
+    <datalist id="party-name-suggestions"></datalist>
 
-      <div class="grid-2" style="margin-bottom:12px;">
-        <div class="stat-box">
-          <label>Aaj Ka Party Paid</label>
-          <div id="party-stat-today" class="stat-val c-amber">₹0</div>
-        </div>
-        <div class="stat-box" style="border-color: rgba(244, 63, 94, 0.4);">
-          <label style="color: var(--red);">Total Party Paid</label>
-          <div id="party-stat-total" class="stat-val c-red">₹0</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="input-group" style="margin-bottom:6px;">
-          <label>Party Name</label>
-          <input type="text" id="party-name-input" list="party-name-suggestions" tabindex="30" placeholder="e.g. Cipla / Mahavir Pharma" autocomplete="off" />
-          <datalist id="party-name-suggestions"></datalist>
-        </div>
-        <div class="input-group" style="margin-bottom:6px;">
-          <label>Amount (₹ / Math: 500+200)</label>
-          <input type="text" id="party-amount-input" tabindex="31" placeholder="e.g. 1500" autocomplete="off" />
-        </div>
-      </div>
-      <div class="input-group" style="margin-bottom:8px;">
-        <label>Note / Bill No. (Optional)</label>
-        <input type="text" id="party-note-input" tabindex="32" placeholder="Bill #123 / Cash Payment" autocomplete="off" />
-      </div>
-
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="party-sync-galla" checked tabindex="33" style="width:16px; height:16px; accent-color:var(--primary);" />
-        <label for="party-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
-          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
-        </label>
-      </div>
-
-      <button id="btn-party-save" class="btn btn-red" tabindex="34" style="width:100%;" onclick="addPartyPayment()">✓ Save Party Cash Payment</button>
+    <!-- Sub-Tab Switcher inside Party Tab -->
+    <div class="mode-pill-group" style="margin-bottom:0;">
+      <button type="button" id="party-sub-out-btn" class="mode-pill active-out" tabindex="-1" onclick="switchPartySubTab('OUT')">💸 Cash OUT (Diya)</button>
+      <button type="button" id="party-sub-cd-btn" class="mode-pill" tabindex="-1" onclick="switchPartySubTab('CD')">💵 Extra CD IN (Aaya)</button>
     </div>
 
-    <div class="card">
-      <div class="flex-between" style="margin-bottom:8px;">
-        <h3 style="font-size:0.9rem;">📊 Party-Wise Total Summary</h3>
-        <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyReportWA()">📤 Share Party</button>
+    <!-- SUB-TAB A: PARTY CASH OUT (DIYA) -->
+    <div id="party-view-out" style="display:flex; flex-direction:column; gap:12px; width:100%;">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <h3 style="font-size:0.98rem; color:var(--primary);">🏢 PARTY PAYMENT (CASH OUT)</h3>
+            <div style="font-size:0.72rem; color:var(--muted);">Cash Out from Active/Pappa Shift + Party-Wise Hisaab</div>
+          </div>
+          <span id="party-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat-box">
+            <label>Aaj Ka Party Paid</label>
+            <div id="party-stat-today" class="stat-val c-amber">₹0</div>
+          </div>
+          <div class="stat-box" style="border-color: rgba(244, 63, 94, 0.4);">
+            <label style="color: var(--red);">Total Party Paid</label>
+            <div id="party-stat-total" class="stat-val c-red">₹0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group" style="margin-bottom:6px;">
+            <label>Party Name</label>
+            <input type="text" id="party-name-input" list="party-name-suggestions" tabindex="30" placeholder="e.g. Cipla / Mahavir Pharma" autocomplete="off" />
+          </div>
+          <div class="input-group" style="margin-bottom:6px;">
+            <label>Amount (₹ / Math: 500+200)</label>
+            <input type="text" id="party-amount-input" tabindex="31" placeholder="e.g. 1500" autocomplete="off" />
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Note / Bill No. (Optional)</label>
+          <input type="text" id="party-note-input" tabindex="32" placeholder="Bill #123 / Cash Payment" autocomplete="off" />
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <input type="checkbox" id="party-sync-galla" checked tabindex="33" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <label for="party-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
+            Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
+          </label>
+        </div>
+
+        <button id="btn-party-save" class="btn btn-red" tabindex="34" style="width:100%;" onclick="addPartyPayment()">✓ Save Party Cash Payment</button>
       </div>
 
-      <div style="margin-bottom:10px;">
-        <input
-          type="text"
-          id="party-search-input"
-          placeholder="🔍 Filter by Party Name, Note, or Amount..."
-          oninput="renderPartyUI()"
-          style="background: #090d16; font-size: 0.85rem;"
-        />
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <h3 style="font-size:0.9rem;">📊 Party-Wise Paid Summary</h3>
+          <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyReportWA()">📤 Share Party</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <input
+            type="text"
+            id="party-search-input"
+            placeholder="🔍 Filter by Party Name, Note, or Amount..."
+            oninput="renderPartyUI()"
+            style="background: #090d16; font-size: 0.85rem;"
+          />
+        </div>
+
+        <div id="party-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--primary); background:rgba(56, 189, 248, 0.1); border:1px solid rgba(56, 189, 248, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
+        <div id="party-summary-list">
+          <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi party payment nahi hai.</div>
+        </div>
       </div>
 
-      <div id="party-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--primary); background:rgba(56, 189, 248, 0.1); border:1px solid rgba(56, 189, 248, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
-
-      <div id="party-summary-list">
-        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi party payment nahi hai.</div>
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <h3 style="font-size:0.9rem;">📜 Recent Party Payment Logs</h3>
+          <span id="party-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
+        </div>
+        <div id="party-logs-list">
+          <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="flex-between" style="margin-bottom:8px;">
-        <h3 style="font-size:0.9rem;">📜 Recent Party Payment Logs</h3>
-        <span id="party-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
+    <!-- SUB-TAB B: PARTY EXTRA CD IN (AAYA) -->
+    <div id="party-view-cd" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px;">
+          <div>
+            <h3 style="font-size:0.98rem; color:var(--green);">💵 PARTY EXTRA CD IN (CASH AAYA)</h3>
+            <div style="font-size:0.72rem; color:var(--muted);">Active/Pappa Shift ho toh auto Cash IN, warna record me save</div>
+          </div>
+          <span id="party-cd-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="stat-box">
+            <label>Aaj Ka CD Aaya</label>
+            <div id="party-cd-stat-today" class="stat-val c-primary">₹0</div>
+          </div>
+          <div class="stat-box" style="border-color: rgba(16, 185, 129, 0.4);">
+            <label style="color: var(--green);">Total Party CD IN</label>
+            <div id="party-cd-stat-total" class="stat-val c-green">₹0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group" style="margin-bottom:6px;">
+            <label>Party Name (Dropdown / Type)</label>
+            <input type="text" id="party-cd-name-input" list="party-name-suggestions" tabindex="35" placeholder="Select or type party..." autocomplete="off" />
+          </div>
+          <div class="input-group" style="margin-bottom:6px;">
+            <label>CD Amount (₹ / Math)</label>
+            <input type="text" id="party-cd-amount-input" tabindex="36" placeholder="e.g. 250" autocomplete="off" />
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:8px;">
+          <label>Note / Bill No. (Optional)</label>
+          <input type="text" id="party-cd-note-input" tabindex="37" placeholder="CD Discount / Cash Received" autocomplete="off" />
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <input type="checkbox" id="party-cd-sync-galla" checked tabindex="38" style="width:16px; height:16px; accent-color:var(--green);" />
+          <label for="party-cd-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
+            Active Shift / Pappa Shift ke Galla Cash IN me auto-plus karein
+          </label>
+        </div>
+
+        <button id="btn-party-cd-save" class="btn btn-green" tabindex="39" style="width:100%;" onclick="addPartyCdIn()">✓ Save Party Extra CD IN</button>
       </div>
-      <div id="party-logs-list">
-        <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <h3 style="font-size:0.9rem;">📊 Party-Wise CD IN Summary</h3>
+          <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyCdReportWA()">📤 Share CD IN</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <input
+            type="text"
+            id="party-cd-search-input"
+            placeholder="🔍 Filter CD IN by Party Name, Note, or Amount..."
+            oninput="renderPartyUI()"
+            style="background: #090d16; font-size: 0.85rem;"
+          />
+        </div>
+
+        <div id="party-cd-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--green); background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
+        <div id="party-cd-summary-list">
+          <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi Extra CD IN entry nahi hai.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <h3 style="font-size:0.9rem;">📜 Recent Party CD IN Logs</h3>
+          <span id="party-cd-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
+        </div>
+        <div id="party-cd-logs-list">
+          <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1052,7 +1148,7 @@
     history: [],
     atulChai: { rate: 10, logs: [], empLogs: [] },
     dbLedger: { defaultCoin: 2, logs: [] },
-    partyPayments: { logs: [] },
+    partyPayments: { logs: [], cdLogs: [] },
     udhaarList: [],
     empExpenses: { logs: [] }
   };
@@ -1060,9 +1156,16 @@
   let isSyncing = false;
   let pendingPush = false;
   let activeTab = 'active';
+  let partySubTab = 'OUT';
   let currentTxMode = 'CASH';
   let lastDeletedEntry = null;
   let undoTimer = null;
+
+  function blurActiveElement() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  }
 
   function ensureChaiState() {
     if (!appState.atulChai) appState.atulChai = { rate: 10, logs: [], empLogs: [] };
@@ -1078,8 +1181,9 @@
   }
 
   function ensurePartyState() {
-    if (!appState.partyPayments) appState.partyPayments = { logs: [] };
+    if (!appState.partyPayments) appState.partyPayments = { logs: [], cdLogs: [] };
     if (!Array.isArray(appState.partyPayments.logs)) appState.partyPayments.logs = [];
+    if (!Array.isArray(appState.partyPayments.cdLogs)) appState.partyPayments.cdLogs = [];
   }
 
   function ensureUdhaarState() {
@@ -1159,6 +1263,7 @@
     localStorage.setItem('gl_repo', document.getElementById('cfg-repo').value.trim());
     localStorage.setItem('gl_token', document.getElementById('cfg-token').value.trim());
     localStorage.setItem('gl_pass', document.getElementById('cfg-pass').value.trim());
+    blurActiveElement();
     toggleConfig();
     syncWithGitHub(true);
   }
@@ -1194,7 +1299,11 @@
       renderDbUI();
     } else if (tab === 'party') {
       renderPartyUI();
-      setTimeout(() => { const el = document.getElementById('party-name-input'); if (el) el.focus(); }, 100);
+      setTimeout(() => {
+        const targetId = partySubTab === 'CD' ? 'party-cd-name-input' : 'party-name-input';
+        const el = document.getElementById(targetId);
+        if (el) el.focus();
+      }, 100);
     } else if (tab === 'udhaar') {
       renderUdhaarUI();
       setTimeout(() => { const el = document.getElementById('udhaar-name-input'); if (el) el.focus(); }, 100);
@@ -1202,6 +1311,27 @@
       renderEmpUI();
       setTimeout(() => { const el = document.getElementById('emp-name-input'); if (el) el.focus(); }, 100);
     }
+  }
+
+  function switchPartySubTab(sub) {
+    partySubTab = sub;
+    const outBtn = document.getElementById('party-sub-out-btn');
+    const cdBtn = document.getElementById('party-sub-cd-btn');
+    const outView = document.getElementById('party-view-out');
+    const cdView = document.getElementById('party-view-cd');
+
+    if (sub === 'CD') {
+      outBtn.className = 'mode-pill';
+      cdBtn.className = 'mode-pill active-cash';
+      outView.classList.add('hidden');
+      cdView.classList.remove('hidden');
+    } else {
+      outBtn.className = 'mode-pill active-out';
+      cdBtn.className = 'mode-pill';
+      outView.classList.remove('hidden');
+      cdView.classList.add('hidden');
+    }
+    renderPartyUI();
   }
 
   function formatDateTime(date = new Date()) {
@@ -1312,6 +1442,10 @@
     const partyAmtInput = document.getElementById('party-amount-input');
     const partyNoteInput = document.getElementById('party-note-input');
 
+    const partyCdNameInput = document.getElementById('party-cd-name-input');
+    const partyCdAmtInput = document.getElementById('party-cd-amount-input');
+    const partyCdNoteInput = document.getElementById('party-cd-note-input');
+
     const udhaarNameInput = document.getElementById('udhaar-name-input');
     const udhaarAmtInput = document.getElementById('udhaar-amount-input');
     const udhaarNoteInput = document.getElementById('udhaar-note-input');
@@ -1345,21 +1479,21 @@
     });
 
     customCupsInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); addCustomChai(); customCupsInput.blur(); }
+      if (e.key === 'Enter') { e.preventDefault(); addCustomChai(); }
     });
     if (customEmpInput) {
       customEmpInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); giveCustomEmployeeChai(); customEmpInput.blur(); }
+        if (e.key === 'Enter') { e.preventDefault(); giveCustomEmployeeChai(); }
       });
     }
     chaiPayAmtInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); chaiPayNoteInput.focus(); chaiPayNoteInput.select(); }
     });
     chaiPayNoteInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); payAtulChai(); chaiPayNoteInput.blur(); }
+      if (e.key === 'Enter') { e.preventDefault(); payAtulChai(); }
     });
     customDbInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); customDbInput.blur(); }
+      if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); }
     });
 
     if (partyNameInput && partyAmtInput && partyNoteInput) {
@@ -1367,6 +1501,13 @@
       partyAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(partyAmtInput.value); if (calc !== '') partyAmtInput.value = calc; });
       partyAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyAmtInput.value = evaluateMathInput(partyAmtInput.value); partyNoteInput.focus(); } });
       partyNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPartyPayment(); } });
+    }
+
+    if (partyCdNameInput && partyCdAmtInput && partyCdNoteInput) {
+      partyCdNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyCdAmtInput.focus(); } });
+      partyCdAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(partyCdAmtInput.value); if (calc !== '') partyCdAmtInput.value = calc; });
+      partyCdAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); partyCdAmtInput.value = evaluateMathInput(partyCdAmtInput.value); partyCdNoteInput.focus(); } });
+      partyCdNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addPartyCdIn(); } });
     }
 
     if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput) {
@@ -1676,7 +1817,10 @@
     });
     ensurePartyState();
     appState.partyPayments.logs.forEach(p => {
-      rows.push(['Party Payment', p.timestamp, p.party, 'CASH', p.amount, p.note || '']);
+      rows.push(['Party Payment (OUT)', p.timestamp, p.party, 'CASH', p.amount, p.note || '']);
+    });
+    appState.partyPayments.cdLogs.forEach(c => {
+      rows.push(['Party Extra CD (IN)', c.timestamp, c.party, 'CASH', c.amount, c.note || '']);
     });
     ensureEmpState();
     appState.empExpenses.logs.forEach(em => {
@@ -1743,11 +1887,11 @@
     nameInp.value = '';
     amtInp.value = '';
     noteInp.value = '';
+    blurActiveElement();
 
     persistLocalState();
     renderEmpUI();
     pushToGitHub();
-    nameInp.focus();
   }
 
   function deleteEmpLog(id) {
@@ -1931,10 +2075,10 @@
     nameInp.value = '';
     amtInp.value = '';
     noteInp.value = '';
+    blurActiveElement();
     persistLocalState();
     renderUdhaarUI();
     pushToGitHub();
-    nameInp.focus();
   }
 
   function clearUdhaarAsCashIn(id) {
@@ -2025,7 +2169,7 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== PARTY PAYMENT FUNCTIONS ====================
+  // ==================== PARTY PAYMENT (OUT) & EXTRA CD IN FUNCTIONS ====================
   function addPartyPayment() {
     ensurePartyState();
     const nameInp = document.getElementById('party-name-input');
@@ -2073,11 +2217,11 @@
     nameInp.value = '';
     amtInp.value = '';
     noteInp.value = '';
+    blurActiveElement();
 
     persistLocalState();
     renderPartyUI();
     pushToGitHub();
-    nameInp.focus();
   }
 
   function deletePartyLog(id) {
@@ -2089,15 +2233,81 @@
     pushToGitHub();
   }
 
+  function addPartyCdIn() {
+    ensurePartyState();
+    const nameInp = document.getElementById('party-cd-name-input');
+    const amtInp = document.getElementById('party-cd-amount-input');
+    const noteInp = document.getElementById('party-cd-note-input');
+    const syncGallaEl = document.getElementById('party-cd-sync-galla');
+
+    const partyName = nameInp.value.trim();
+    const amount = parseFloat(evaluateMathInput(amtInp.value));
+    const note = noteInp.value.trim() || 'Extra CD IN';
+    const syncGalla = syncGallaEl ? syncGallaEl.checked : true;
+
+    if (!partyName || !amount || amount <= 0) {
+      alert("Kripya Party Name aur valid CD Amount enter karein!");
+      return;
+    }
+
+    const now = new Date();
+    const ts = formatDateTime(now);
+    const dayKey = formatDayKey(now);
+    const entryId = Date.now();
+
+    appState.partyPayments.cdLogs.unshift({
+      id: entryId,
+      party: partyName,
+      amount: amount,
+      note: note,
+      dayKey: dayKey,
+      timestamp: ts
+    });
+
+    const { target } = getTargetShift();
+    if (syncGalla && target) {
+      target.entries.unshift({
+        id: entryId + 1,
+        type: 'IN',
+        mode: 'CASH',
+        amount: amount,
+        desc: `Party CD IN: ${partyName}${note && note !== 'Extra CD IN' ? ' (' + note + ')' : ''}`,
+        timestamp: ts
+      });
+      renderUI();
+    }
+
+    nameInp.value = '';
+    amtInp.value = '';
+    noteInp.value = '';
+    blurActiveElement();
+
+    persistLocalState();
+    renderPartyUI();
+    pushToGitHub();
+  }
+
+  function deletePartyCdLog(id) {
+    if (!confirm("Kya aap is Party CD IN entry ko delete karna chahte hain?")) return;
+    ensurePartyState();
+    appState.partyPayments.cdLogs = appState.partyPayments.cdLogs.filter(item => item.id !== id);
+    persistLocalState();
+    renderPartyUI();
+    pushToGitHub();
+  }
+
   function renderPartyUI() {
     ensurePartyState();
     const logs = appState.partyPayments.logs;
+    const cdLogs = appState.partyPayments.cdLogs;
     const todayKey = formatDayKey(new Date());
     const searchInput = document.getElementById('party-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
     let overallTotal = 0;
     let todayTotal = 0;
+    let cdOverallTotal = 0;
+    let cdTodayTotal = 0;
     const allPartiesSet = new Set();
 
     logs.forEach(item => {
@@ -2106,16 +2316,25 @@
       if (item.party) allPartiesSet.add(item.party);
     });
 
+    cdLogs.forEach(item => {
+      cdOverallTotal += item.amount;
+      if (item.dayKey === todayKey) cdTodayTotal += item.amount;
+      if (item.party) allPartiesSet.add(item.party);
+    });
+
     document.getElementById('party-stat-today').textContent = `₹${todayTotal}`;
     document.getElementById('party-stat-total').textContent = `₹${overallTotal}`;
     document.getElementById('party-total-badge').textContent = `₹${overallTotal}`;
 
+    document.getElementById('party-cd-stat-today').textContent = `₹${cdTodayTotal}`;
+    document.getElementById('party-cd-stat-total').textContent = `₹${cdOverallTotal}`;
+
     const datalist = document.getElementById('party-name-suggestions');
     if (datalist) datalist.innerHTML = Array.from(allPartiesSet).map(p => `<option value="${p}"></option>`).join('');
 
+    const { target, isPappa } = getTargetShift();
     const shiftBadge = document.getElementById('party-shift-indicator');
     if (shiftBadge) {
-      const { target, isPappa } = getTargetShift();
       if (target) {
         shiftBadge.textContent = isPappa ? '● PAPPA SHIFT ON' : '● AUTO CASH OUT ON';
         shiftBadge.className = isPappa ? 'badge badge-amber' : 'badge badge-active';
@@ -2125,6 +2344,18 @@
       }
     }
 
+    const cdShiftBadge = document.getElementById('party-cd-shift-indicator');
+    if (cdShiftBadge) {
+      if (target) {
+        cdShiftBadge.textContent = isPappa ? '● PAPPA SHIFT ON' : '● AUTO CASH IN ON';
+        cdShiftBadge.className = isPappa ? 'badge badge-amber' : 'badge badge-active';
+      } else {
+        cdShiftBadge.textContent = 'SHIFT INACTIVE';
+        cdShiftBadge.className = 'badge badge-closed';
+      }
+    }
+
+    // Render Cash OUT list
     const filteredLogs = query
       ? logs.filter(item =>
           (item.party && item.party.toLowerCase().includes(query)) ||
@@ -2178,21 +2409,91 @@
 
     if (filteredLogs.length === 0) {
       logsEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>`;
-      return;
+    } else {
+      logsEl.innerHTML = filteredLogs.map(item => `
+        <div class="log-item">
+          <div>
+            <div class="log-desc">🏢 ${highlightText(item.party, query)}</div>
+            <div class="log-meta">${item.timestamp} • ${highlightText(item.note || 'Cash Payment', query)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800; font-size:0.9rem;" class="c-red">-₹${highlightText(item.amount, query)}</span>
+            <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deletePartyLog(${item.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    logsEl.innerHTML = filteredLogs.map(item => `
-      <div class="log-item">
-        <div>
-          <div class="log-desc">🏢 ${highlightText(item.party, query)}</div>
-          <div class="log-meta">${item.timestamp} • ${highlightText(item.note || 'Cash Payment', query)}</div>
+    // Render Extra CD IN list
+    const cdSearchInput = document.getElementById('party-cd-search-input');
+    const cdQuery = cdSearchInput ? cdSearchInput.value.trim().toLowerCase() : '';
+    const filteredCdLogs = cdQuery
+      ? cdLogs.filter(item =>
+          (item.party && item.party.toLowerCase().includes(cdQuery)) ||
+          (item.note && item.note.toLowerCase().includes(cdQuery)) ||
+          (item.amount && item.amount.toString().includes(cdQuery))
+        )
+      : cdLogs;
+
+    const cdFilterBanner = document.getElementById('party-cd-filter-banner');
+    let cdFilteredSum = 0;
+    const cdPartyMap = {};
+
+    filteredCdLogs.forEach(item => {
+      cdFilteredSum += item.amount;
+      const pName = item.party || 'Unknown Party';
+      if (!cdPartyMap[pName]) cdPartyMap[pName] = { count: 0, amount: 0 };
+      cdPartyMap[pName].count += 1;
+      cdPartyMap[pName].amount += item.amount;
+    });
+
+    if (cdFilterBanner) {
+      if (cdQuery) {
+        cdFilterBanner.classList.remove('hidden');
+        cdFilterBanner.textContent = `Filtered "${cdQuery}": ${filteredCdLogs.length} entries | Total CD IN: ₹${cdFilteredSum}`;
+      } else {
+        cdFilterBanner.classList.add('hidden');
+      }
+    }
+
+    const cdSummaryEl = document.getElementById('party-cd-summary-list');
+    const cdPartyNames = Object.keys(cdPartyMap);
+    if (cdPartyNames.length === 0) {
+      cdSummaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${cdQuery ? 'Koi party match nahi hui.' : 'Abhi tak koi Extra CD IN entry nahi hai.'}</div>`;
+    } else {
+      cdSummaryEl.innerHTML = cdPartyNames.map(pName => {
+        const d = cdPartyMap[pName];
+        return `
+          <div class="day-pill">
+            <span style="font-weight:700; color:var(--text);">💵 ${highlightText(pName, cdQuery)}</span>
+            <span>
+              <span class="badge badge-active" style="margin-right:6px;">${d.count}x</span>
+              <strong class="c-green">₹${d.amount}</strong>
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const cdLogsEl = document.getElementById('party-cd-logs-list');
+    document.getElementById('party-cd-log-count').textContent = `${filteredCdLogs.length} logs`;
+
+    if (filteredCdLogs.length === 0) {
+      cdLogsEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">No logs yet.</div>`;
+    } else {
+      cdLogsEl.innerHTML = filteredCdLogs.map(item => `
+        <div class="log-item">
+          <div>
+            <div class="log-desc">💵 ${highlightText(item.party, cdQuery)}</div>
+            <div class="log-meta">${item.timestamp} • ${highlightText(item.note || 'Extra CD IN', cdQuery)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:800; font-size:0.9rem;" class="c-green">+₹${highlightText(item.amount, cdQuery)}</span>
+            <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deletePartyCdLog(${item.id})">✕</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-weight:800; font-size:0.9rem;" class="c-red">-₹${highlightText(item.amount, query)}</span>
-          <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deletePartyLog(${item.id})">✕</button>
-        </div>
-      </div>
-    `).join('');
+      `).join('');
+    }
   }
 
   function sharePartyReportWA() {
@@ -2224,6 +2525,44 @@
     msg += `💸 *Total Cash Paid:* *₹${total}*\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `📊 *PARTY-WISE SUMMARY:*\n`;
+
+    const names = Object.keys(partyMap);
+    if (names.length === 0) msg += `_No entries._\n`;
+    else names.forEach(p => { msg += `• ${p} (${partyMap[p].count}x) = *₹${partyMap[p].amount}*\n`; });
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function sharePartyCdReportWA() {
+    ensurePartyState();
+    const searchInput = document.getElementById('party-cd-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const logs = query
+      ? appState.partyPayments.cdLogs.filter(item =>
+          (item.party && item.party.toLowerCase().includes(query)) ||
+          (item.note && item.note.toLowerCase().includes(query)) ||
+          (item.amount && item.amount.toString().includes(query))
+        )
+      : appState.partyPayments.cdLogs;
+
+    let total = 0;
+    const partyMap = {};
+    logs.forEach(item => {
+      total += item.amount;
+      const pName = item.party || 'Unknown';
+      if (!partyMap[pName]) partyMap[pName] = { count: 0, amount: 0 };
+      partyMap[pName].count += 1;
+      partyMap[pName].amount += item.amount;
+    });
+
+    let msg = `💵 *PARTY EXTRA CD IN REPORT*\n`;
+    if (query) msg += `🔍 *Filter:* ${query}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `🔢 *Total Entries:* ${logs.length}\n`;
+    msg += `💰 *Total CD Received:* *₹${total}*\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    msg += `📊 *PARTY-WISE CD SUMMARY:*\n`;
 
     const names = Object.keys(partyMap);
     if (names.length === 0) msg += `_No entries._\n`;
@@ -2279,6 +2618,7 @@
     const val = parseFloat(inp.value);
     if (!val || val <= 0) { alert("Valid amount daalein!"); return; }
     inp.value = '';
+    blurActiveElement();
     addDbEntry(val);
   }
 
@@ -2404,6 +2744,7 @@
     const cups = parseInt(inp.value);
     if (!cups || cups <= 0) { alert("Kitni chai aayi woh number daalein!"); return; }
     inp.value = '';
+    blurActiveElement();
     addChaiCups(cups);
   }
 
@@ -2423,7 +2764,6 @@
 
     appState.atulChai.empLogs.unshift({ id: entryId, name: cleanName, amount: rate, dayKey: dayKey, timestamp: ts });
 
-    // Also add to Employee Expense Ledger
     appState.empExpenses.logs.unshift({
       id: entryId + 2,
       emp: cleanName,
@@ -2450,6 +2790,7 @@
     const name = inp ? inp.value.trim() : '';
     if (!name) { alert("Employee ka naam likhein!"); return; }
     inp.value = '';
+    blurActiveElement();
     giveEmployeeChai(name);
   }
 
@@ -2482,6 +2823,7 @@
     }
 
     amtInp.value = '';
+    blurActiveElement();
     persistLocalState();
     renderChaiUI();
     pushToGitHub();
@@ -2708,9 +3050,7 @@
 
     amtField.value = '';
     descField.value = '';
-    amtField.blur();
-    descField.blur();
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    blurActiveElement();
     persistLocalState();
     renderUI();
     pushToGitHub();
