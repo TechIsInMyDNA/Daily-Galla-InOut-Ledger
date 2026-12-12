@@ -559,7 +559,7 @@
       <div class="flex-between" style="margin-bottom:12px;">
         <div>
           <h3 style="font-size:0.98rem; color:var(--amber);">☕ ATUL CHAIWALA HISAAB</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] [2] [3] Cups | [P] Pay | [T] Rate</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] [2] [3] Cups | [P] Pay | [T] Rate | Tab Rotate</div>
         </div>
         <button class="btn btn-sm" tabindex="-1" onclick="setChaiRate()" style="border: 1px solid var(--card-border);">
           Rate: <span id="chai-rate-display" class="c-amber">₹10</span>/cup ⚙️ [T]
@@ -595,12 +595,37 @@
       </div>
     </div>
 
+    <!-- Payment Given to Atul Card (Rotates with Custom Cups inside Atul Chaiwala Hisaab section) -->
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h3 style="font-size:0.9rem; color:var(--green);">💵 Atul ko Payment Diya (Minus Balance)</h3>
+        <span class="kbd-tag">Press [ P ]</span>
+      </div>
+      <div class="grid-2">
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Paid Amount (₹)</label>
+          <input type="number" id="chai-pay-amount" tabindex="11" placeholder="e.g. 200" />
+        </div>
+        <div class="input-group" style="margin-bottom:6px;">
+          <label>Payment Note</label>
+          <input type="text" id="chai-pay-note" tabindex="12" placeholder="Galla se / Online" value="Chai Payment" />
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; margin-top:4px;">
+        <input type="checkbox" id="chai-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <label for="chai-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
+          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
+        </label>
+      </div>
+      <button id="btn-chai-pay" class="btn btn-green" tabindex="13" style="width:100%;" onclick="payAtulChai()">✓ Record Payment</button>
+    </div>
+
     <!-- Employee Chai Cash -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:8px;">
         <div>
           <h3 style="font-size:0.9rem; color:var(--primary);">👥 Employee Chai Cash (1-Click <span class="emp-rate-tag c-amber">₹10</span>)</h3>
-          <div style="font-size:0.68rem; color:var(--muted);">Keys: [G] Gaurav | [U] Pandurang | [R] Ravi</div>
+          <div style="font-size:0.68rem; color:var(--muted);">Keys: [G] Gaurav | [U] Pandurang | [R] Ravi | [M] Other Name</div>
         </div>
         <span id="emp-chai-total-badge" class="badge badge-primary">Total: ₹0</span>
       </div>
@@ -618,12 +643,12 @@
       </div>
 
       <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input type="text" id="custom-emp-name" tabindex="15" placeholder="Other employee name..." style="padding:7px 9px; font-size:0.82rem;" />
+        <input type="text" id="custom-emp-name" tabindex="-1" placeholder="Other employee name... [Press M]" style="padding:7px 9px; font-size:0.82rem;" />
         <button class="btn btn-sm" tabindex="-1" onclick="giveCustomEmployeeChai()" style="white-space:nowrap; border:1px solid var(--card-border);">+<span class="emp-rate-tag">₹10</span> Add</button>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="emp-chai-sync-galla" checked tabindex="16" style="width:15px; height:15px; accent-color:var(--primary);" />
+        <input type="checkbox" id="emp-chai-sync-galla" checked tabindex="-1" style="width:15px; height:15px; accent-color:var(--primary);" />
         <label for="emp-chai-sync-galla" style="text-transform:none; font-size:0.75rem; color:var(--text); cursor:pointer;">
           Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
@@ -631,31 +656,6 @@
 
       <div id="emp-chai-summary-list" style="margin-bottom:6px;"></div>
       <div id="emp-chai-logs-list"></div>
-    </div>
-
-    <!-- Payment Given to Atul Card -->
-    <div class="card">
-      <div class="flex-between" style="margin-bottom:10px;">
-        <h3 style="font-size:0.9rem; color:var(--green);">💵 Atul ko Payment Diya (Minus Balance)</h3>
-        <span class="kbd-tag">Press [ P ]</span>
-      </div>
-      <div class="grid-2">
-        <div class="input-group" style="margin-bottom:6px;">
-          <label>Paid Amount (₹)</label>
-          <input type="number" id="chai-pay-amount" tabindex="11" placeholder="e.g. 200" />
-        </div>
-        <div class="input-group" style="margin-bottom:6px;">
-          <label>Payment Note</label>
-          <input type="text" id="chai-pay-note" tabindex="12" placeholder="Galla se / Online" value="Chai Payment" />
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; margin-top:4px;">
-        <input type="checkbox" id="chai-sync-galla" checked tabindex="13" style="width:16px; height:16px; accent-color:var(--primary);" />
-        <label for="chai-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
-          Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
-        </label>
-      </div>
-      <button id="btn-chai-pay" class="btn btn-green" tabindex="14" style="width:100%;" onclick="payAtulChai()">✓ Record Payment</button>
     </div>
 
     <!-- Day-Wise Summary with Custom Date Selection -->
@@ -702,7 +702,7 @@
       <div class="flex-between" style="margin-bottom:12px;">
         <div>
           <h3 style="font-size:0.98rem; color:var(--red);">🪙 DB (DAAN BHIKARI) LEDGER</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] ₹1 | [2] ₹2 | [5] ₹5 | [0] ₹10 | [D] Quick Default</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Keys: [1] ₹1 | [2] ₹2 | [5] ₹5 | [0] ₹10 | [D] Default | [C] Custom</div>
         </div>
         <button class="btn btn-sm" tabindex="-1" onclick="setDbDefaultCoin()" style="border: 1px solid var(--card-border);">
           Default: <span id="db-default-display" class="c-red">₹2</span> ⚙️ [S]
@@ -736,7 +736,7 @@
           <button class="btn btn-red" tabindex="-1" onclick="addDbEntry(10)" style="padding:10px 4px;">₹10 [0]</button>
           <div style="display:flex; gap:3px;">
             <input type="number" id="custom-db-amount" tabindex="20" placeholder="₹" style="padding:8px 6px; font-size:0.85rem;" />
-            <button class="btn btn-primary btn-sm" tabindex="-1" onclick="addCustomDb()">+</button>
+            <button id="btn-custom-db-add" class="btn btn-primary btn-sm" tabindex="21" onclick="addCustomDb()">+</button>
           </div>
         </div>
         <button class="btn" tabindex="-1" onclick="addDbDefaultQuick()" style="width:100%; margin-top:8px; border: 1px dashed rgba(244, 63, 94, 0.5); color:var(--text);">
@@ -750,6 +750,21 @@
         <h3 style="font-size:0.9rem;">📅 Day-Wise DB Summary</h3>
         <button class="btn btn-wa btn-sm" tabindex="-1" onclick="shareDbReportWA()">📤 Share DB</button>
       </div>
+
+      <div class="date-filter-bar">
+        <div class="date-filter-field">
+          <span>From Date</span>
+          <input type="date" id="db-filter-from" tabindex="-1" onchange="renderDbUI()" />
+        </div>
+        <div class="date-filter-field">
+          <span>To Date</span>
+          <input type="date" id="db-filter-to" tabindex="-1" onchange="renderDbUI()" />
+        </div>
+        <button id="db-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearDbDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+      </div>
+
+      <div id="db-filter-summary" class="hidden" style="font-size:0.75rem; color:var(--red); background:rgba(244, 63, 94, 0.1); border:1px solid rgba(244, 63, 94, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
       <div id="db-daywise-list">
         <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi DB entry nahi hai.</div>
       </div>
@@ -829,12 +844,24 @@
           <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyReportWA()">📤 Share Party</button>
         </div>
 
+        <div class="date-filter-bar">
+          <div class="date-filter-field">
+            <span>From Date</span>
+            <input type="date" id="party-filter-from" tabindex="-1" onchange="renderPartyUI()" />
+          </div>
+          <div class="date-filter-field">
+            <span>To Date</span>
+            <input type="date" id="party-filter-to" tabindex="-1" onchange="renderPartyUI()" />
+          </div>
+          <button id="party-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearPartyDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+        </div>
+
         <div style="margin-bottom:10px;">
           <input
             type="text"
             id="party-search-input"
             tabindex="-1"
-            placeholder="🔍 Filter by Party Name, Note, or Amount..."
+            placeholder="🔍 Partial search Party Name, Note, or Amount..."
             oninput="renderPartyUI()"
             style="background: #090d16; font-size: 0.85rem;"
           />
@@ -911,12 +938,24 @@
           <button class="btn btn-wa btn-sm" tabindex="-1" onclick="sharePartyCdReportWA()">📤 Share CD IN</button>
         </div>
 
+        <div class="date-filter-bar">
+          <div class="date-filter-field">
+            <span>From Date</span>
+            <input type="date" id="party-cd-filter-from" tabindex="-1" onchange="renderPartyUI()" />
+          </div>
+          <div class="date-filter-field">
+            <span>To Date</span>
+            <input type="date" id="party-cd-filter-to" tabindex="-1" onchange="renderPartyUI()" />
+          </div>
+          <button id="party-cd-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearPartyCdDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+        </div>
+
         <div style="margin-bottom:10px;">
           <input
             type="text"
             id="party-cd-search-input"
             tabindex="-1"
-            placeholder="🔍 Filter CD IN by Party Name, Note, or Amount..."
+            placeholder="🔍 Partial search CD IN by Party Name, Note, or Amount..."
             oninput="renderPartyUI()"
             style="background: #090d16; font-size: 0.85rem;"
           />
@@ -947,7 +986,7 @@
       <div class="flex-between" style="margin-bottom:10px;">
         <div>
           <h3 style="font-size:0.98rem; color:var(--amber);">📝 PENDING UDHAAR / CHILLAR</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Clear karte hi Active/Pappa Shift me Cash IN ho jayega</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Clear karte hi Cash IN | Tab se rotate karein</div>
         </div>
         <span id="udhaar-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
       </div>
@@ -985,6 +1024,32 @@
         <h3 style="font-size:0.9rem;">🔔 Pending Udhaar List</h3>
         <button class="btn btn-wa btn-sm" tabindex="-1" onclick="shareUdhaarReportWA()">📤 Share List</button>
       </div>
+
+      <div class="date-filter-bar">
+        <div class="date-filter-field">
+          <span>From Date</span>
+          <input type="date" id="udhaar-filter-from" tabindex="-1" onchange="renderUdhaarUI()" />
+        </div>
+        <div class="date-filter-field">
+          <span>To Date</span>
+          <input type="date" id="udhaar-filter-to" tabindex="-1" onchange="renderUdhaarUI()" />
+        </div>
+        <button id="udhaar-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearUdhaarDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <input
+          type="text"
+          id="udhaar-search-input"
+          tabindex="-1"
+          placeholder="🔍 Partial search Customer Name, Note, or Amount..."
+          oninput="renderUdhaarUI()"
+          style="background: #090d16; font-size: 0.85rem;"
+        />
+      </div>
+
+      <div id="udhaar-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--amber); background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
       <div id="udhaar-list">
         <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Koi pending udhaar nahi hai.</div>
       </div>
@@ -997,7 +1062,7 @@
       <div class="flex-between" style="margin-bottom:10px;">
         <div>
           <h3 style="font-size:0.98rem; color:var(--primary);">👥 EMPLOYEE EXPENSE LEDGER</h3>
-          <div style="font-size:0.72rem; color:var(--muted);">Active/Pappa Shift ho toh auto Cash OUT, warna direct save</div>
+          <div style="font-size:0.72rem; color:var(--muted);">Tab se rotate karein | Active/Pappa Shift me auto Cash OUT</div>
         </div>
         <span id="emp-shift-indicator" class="badge badge-closed" style="font-size:0.62rem;">SHIFT INACTIVE</span>
       </div>
@@ -1034,13 +1099,13 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="emp-sync-galla" checked tabindex="53" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <input type="checkbox" id="emp-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
         <label for="emp-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
           Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
       </div>
 
-      <button id="btn-emp-save" class="btn btn-red" tabindex="54" style="width:100%;" onclick="addEmpExpense()">✓ Save Employee Expense</button>
+      <button id="btn-emp-save" class="btn btn-red" tabindex="53" style="width:100%;" onclick="addEmpExpense()">✓ Save Employee Expense</button>
     </div>
 
     <div class="card">
@@ -1049,11 +1114,24 @@
         <button class="btn btn-wa btn-sm" tabindex="-1" onclick="shareEmpReportWA()">📤 Share Emp</button>
       </div>
 
+      <div class="date-filter-bar">
+        <div class="date-filter-field">
+          <span>From Date</span>
+          <input type="date" id="emp-filter-from" tabindex="-1" onchange="renderEmpUI()" />
+        </div>
+        <div class="date-filter-field">
+          <span>To Date</span>
+          <input type="date" id="emp-filter-to" tabindex="-1" onchange="renderEmpUI()" />
+        </div>
+        <button id="emp-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearEmpDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+      </div>
+
       <div style="margin-bottom:10px;">
         <input
           type="text"
           id="emp-search-input"
-          placeholder="🔍 Filter by Employee Name, Note, or Amount..."
+          tabindex="-1"
+          placeholder="🔍 Partial search Employee Name, Note, or Amount..."
           oninput="renderEmpUI()"
           style="background: #090d16; font-size: 0.85rem;"
         />
@@ -1133,6 +1211,32 @@
         <h3 style="font-size:0.9rem;">📜 Saved Cash Denomination Logs</h3>
         <span id="denom-log-count" style="font-size:0.75rem; color:var(--muted);">0 logs</span>
       </div>
+
+      <div class="date-filter-bar">
+        <div class="date-filter-field">
+          <span>From Date</span>
+          <input type="date" id="denom-filter-from" tabindex="-1" onchange="renderDenomUI()" />
+        </div>
+        <div class="date-filter-field">
+          <span>To Date</span>
+          <input type="date" id="denom-filter-to" tabindex="-1" onchange="renderDenomUI()" />
+        </div>
+        <button id="denom-filter-clear" class="btn btn-sm hidden" tabindex="-1" onclick="clearDenomDateFilter()" title="Clear Date Filter" style="align-self:flex-end; padding:7px 9px;">✕</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <input
+          type="text"
+          id="denom-search-input"
+          tabindex="-1"
+          placeholder="🔍 Partial search Note, Breakdown, or Amount..."
+          oninput="renderDenomUI()"
+          style="background: #090d16; font-size: 0.85rem;"
+        />
+      </div>
+
+      <div id="denom-filter-banner" class="hidden" style="font-size:0.75rem; color:var(--green); background:rgba(16, 185, 129, 0.1); border:1px solid rgba(16, 185, 129, 0.3); padding:6px 10px; border-radius:6px; margin-bottom:8px; font-weight:700;"></div>
+
       <div id="denom-logs-list">
         <div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi denomination log save nahi hai.</div>
       </div>
@@ -1507,6 +1611,23 @@
     return formatDayKey(new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
   }
 
+  function getDateFilterState(fromId, toId) {
+    const fFromEl = document.getElementById(fromId);
+    const fToEl = document.getElementById(toId);
+    const fromVal = fFromEl ? fFromEl.value : '';
+    const toVal = fToEl ? fToEl.value : '';
+    return { from: fromVal, to: toVal, isActive: Boolean(fromVal || toVal) };
+  }
+
+  function matchesDateFilter(item, filter) {
+    if (!filter || !filter.isActive) return true;
+    const itemIso = getItemIsoDate(item);
+    if (!itemIso) return true;
+    if (filter.from && itemIso < filter.from) return false;
+    if (filter.to && itemIso > filter.to) return false;
+    return true;
+  }
+
   function evaluateMathInput(val) {
     if (!val) return '';
     let sanitized = val.toString().replace(/[^0-9+\-*/.]/g, '');
@@ -1565,7 +1686,10 @@
     const customEmpInput = document.getElementById('custom-emp-name');
     const chaiPayAmtInput = document.getElementById('chai-pay-amount');
     const chaiPayNoteInput = document.getElementById('chai-pay-note');
+    const chaiPayBtn = document.getElementById('btn-chai-pay');
+
     const customDbInput = document.getElementById('custom-db-amount');
+    const customDbBtn = document.getElementById('btn-custom-db-add');
 
     const partyNameInput = document.getElementById('party-name-input');
     const partyAmtInput = document.getElementById('party-amount-input');
@@ -1580,13 +1704,14 @@
     const udhaarNameInput = document.getElementById('udhaar-name-input');
     const udhaarAmtInput = document.getElementById('udhaar-amount-input');
     const udhaarNoteInput = document.getElementById('udhaar-note-input');
+    const udhaarSaveBtn = document.getElementById('btn-udhaar-save');
 
     const empNameInput = document.getElementById('emp-name-input');
     const empAmtInput = document.getElementById('emp-amount-input');
     const empNoteInput = document.getElementById('emp-note-input');
+    const empSaveBtn = document.getElementById('btn-emp-save');
 
     const firstDenomInp = document.getElementById('dn-n500');
-    const denomNoteInp = document.getElementById('dn-note-input');
     const denomSaveBtn = document.getElementById('btn-denom-save');
 
     amtInput.addEventListener('blur', () => {
@@ -1613,8 +1738,10 @@
       if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); saveBtn.focus(); }
     });
 
+    // Chai Tab: Rotate inside Atul Chaiwala Hisaab section (Custom Cups <-> Paid Amount <-> Payment Note <-> Record Payment)
     customCupsInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); addCustomChai(); }
+      if (e.key === 'Tab' && e.shiftKey && chaiPayBtn) { e.preventDefault(); chaiPayBtn.focus(); }
     });
     if (customEmpInput) {
       customEmpInput.addEventListener('keydown', (e) => {
@@ -1627,9 +1754,22 @@
     chaiPayNoteInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); payAtulChai(); }
     });
+    if (chaiPayBtn) {
+      chaiPayBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); customCupsInput.focus(); }
+      });
+    }
+
+    // DB Tab: Rotate inside DB Ledger section (Custom DB Input <-> + Add Button)
     customDbInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); }
+      if (e.key === 'Tab' && e.shiftKey && customDbBtn) { e.preventDefault(); customDbBtn.focus(); }
     });
+    if (customDbBtn) {
+      customDbBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); customDbInput.focus(); }
+      });
+    }
 
     if (partyNameInput && partyAmtInput && partyNoteInput && partySaveBtn) {
       partyNameInput.addEventListener('keydown', (e) => {
@@ -1657,17 +1797,32 @@
       });
     }
 
-    if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput) {
-      udhaarNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); udhaarAmtInput.focus(); } });
-      udhaarAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); udhaarNoteInput.focus(); } });
+    // Udhaar Tab: Rotate inside Pending Udhaar section
+    if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput && udhaarSaveBtn) {
+      udhaarNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); udhaarAmtInput.focus(); }
+        if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); udhaarSaveBtn.focus(); }
+      });
+      udhaarAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(udhaarAmtInput.value); if (calc !== '') udhaarAmtInput.value = calc; });
+      udhaarAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); udhaarAmtInput.value = evaluateMathInput(udhaarAmtInput.value); udhaarNoteInput.focus(); } });
       udhaarNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addUdhaar(); } });
+      udhaarSaveBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); udhaarNameInput.focus(); }
+      });
     }
 
-    if (empNameInput && empAmtInput && empNoteInput) {
-      empNameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); empAmtInput.focus(); } });
+    // Employee Expense Tab: Rotate inside Employee Expense Ledger section
+    if (empNameInput && empAmtInput && empNoteInput && empSaveBtn) {
+      empNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); empAmtInput.focus(); }
+        if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); empSaveBtn.focus(); }
+      });
       empAmtInput.addEventListener('blur', () => { const calc = evaluateMathInput(empAmtInput.value); if (calc !== '') empAmtInput.value = calc; });
       empAmtInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); empAmtInput.value = evaluateMathInput(empAmtInput.value); empNoteInput.focus(); } });
       empNoteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addEmpExpense(); } });
+      empSaveBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); empNameInput.focus(); }
+      });
     }
 
     // Denomination Tab Rotation & Enter-to-Next
@@ -1743,6 +1898,7 @@
         else if (key === 'g') { e.preventDefault(); giveEmployeeChai('Gaurav'); }
         else if (key === 'u') { e.preventDefault(); giveEmployeeChai('Pandurang'); }
         else if (key === 'r') { e.preventDefault(); giveEmployeeChai('Ravi'); }
+        else if (key === 'm' && customEmpInput) { e.preventDefault(); customEmpInput.focus(); }
         else if (key === 'p') { e.preventDefault(); chaiPayAmtInput.focus(); }
         else if (key === 't') { e.preventDefault(); setChaiRate(); }
         return;
@@ -2029,6 +2185,14 @@
   }
 
   // ==================== CASH DENOMINATION TAB FUNCTIONS ====================
+  function clearDenomDateFilter() {
+    const fFrom = document.getElementById('denom-filter-from');
+    const fTo = document.getElementById('denom-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderDenomUI();
+  }
+
   function recalcDenomTab() {
     let notesTotal = 0;
     let coinsTotal = 0;
@@ -2153,24 +2317,53 @@
   function renderDenomUI() {
     ensureDenomState();
     const logs = appState.denomLogs;
+    const dateFilter = getDateFilterState('denom-filter-from', 'denom-filter-to');
+    const clearBtn = document.getElementById('denom-filter-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !dateFilter.isActive);
+
+    const searchInput = document.getElementById('denom-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
     document.getElementById('denom-count-badge').textContent = `${logs.length}`;
-    document.getElementById('denom-log-count').textContent = `${logs.length} logs`;
+
+    const filteredLogs = logs.filter(item => {
+      if (!matchesDateFilter(item, dateFilter)) return false;
+      if (!query) return true;
+      return (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.breakdownText && item.breakdownText.toLowerCase().includes(query)) ||
+             (item.grandTotal !== undefined && item.grandTotal.toString().includes(query)) ||
+             (item.timestamp && item.timestamp.toLowerCase().includes(query));
+    });
+
+    document.getElementById('denom-log-count').textContent = `${filteredLogs.length} logs`;
+
+    const bannerEl = document.getElementById('denom-filter-banner');
+    if (bannerEl) {
+      if (query || dateFilter.isActive) {
+        let sum = 0;
+        filteredLogs.forEach(i => sum += (i.grandTotal || 0));
+        bannerEl.classList.remove('hidden');
+        bannerEl.textContent = `Filtered: ${filteredLogs.length} logs | Total Cash: ₹${sum}`;
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+    }
 
     const listEl = document.getElementById('denom-logs-list');
-    if (logs.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi denomination log save nahi hai.</div>`;
+    if (filteredLogs.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${(query || dateFilter.isActive) ? 'Koi denomination log match nahi hua.' : 'Abhi tak koi denomination log save nahi hai.'}</div>`;
       return;
     }
 
-    listEl.innerHTML = logs.map(item => `
+    listEl.innerHTML = filteredLogs.map(item => `
       <div class="log-item" style="align-items:flex-start;">
         <div style="flex:1; padding-right:8px;">
-          <div class="log-desc">💵 ${item.note || 'Cash Count'} <span style="font-size:0.72rem; color:var(--muted);">(${item.timestamp})</span></div>
-          <div class="log-meta" style="color:var(--text); margin-top:3px;">${item.breakdownText || ''}</div>
+          <div class="log-desc">💵 ${highlightText(item.note || 'Cash Count', query)} <span style="font-size:0.72rem; color:var(--muted);">(${item.timestamp})</span></div>
+          <div class="log-meta" style="color:var(--text); margin-top:3px;">${highlightText(item.breakdownText || '', query)}</div>
           <div class="log-meta">Notes: ₹${item.notesTotal} | Coins: ₹${item.coinsTotal}</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
-          <span style="font-weight:900; font-size:0.95rem;" class="c-green">₹${item.grandTotal}</span>
+          <span style="font-weight:900; font-size:0.95rem;" class="c-green">₹${highlightText(item.grandTotal, query)}</span>
           <div style="display:flex; gap:4px;">
             <button class="btn btn-wa btn-sm" tabindex="-1" style="padding:2px 7px; font-size:0.68rem;" onclick="shareDenomLogWA(${item.id})">📤 WA</button>
             <button class="btn btn-sm" tabindex="-1" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteDenomLog(${item.id})">✕</button>
@@ -2181,6 +2374,14 @@
   }
 
   // ==================== EMPLOYEE EXPENSE FUNCTIONS ====================
+  function clearEmpDateFilter() {
+    const fFrom = document.getElementById('emp-filter-from');
+    const fTo = document.getElementById('emp-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderEmpUI();
+  }
+
   function addEmpExpense() {
     ensureEmpState();
     const nameInp = document.getElementById('emp-name-input');
@@ -2248,6 +2449,10 @@
     ensureEmpState();
     const logs = appState.empExpenses.logs;
     const todayKey = formatDayKey(new Date());
+    const dateFilter = getDateFilterState('emp-filter-from', 'emp-filter-to');
+    const clearBtn = document.getElementById('emp-filter-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !dateFilter.isActive);
+
     const searchInput = document.getElementById('emp-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
@@ -2280,13 +2485,13 @@
       }
     }
 
-    const filteredLogs = query
-      ? logs.filter(item =>
-          (item.emp && item.emp.toLowerCase().includes(query)) ||
-          (item.note && item.note.toLowerCase().includes(query)) ||
-          (item.amount && item.amount.toString().includes(query))
-        )
-      : logs;
+    const filteredLogs = logs.filter(item => {
+      if (!matchesDateFilter(item, dateFilter)) return false;
+      if (!query) return true;
+      return (item.emp && item.emp.toLowerCase().includes(query)) ||
+             (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.amount !== undefined && item.amount.toString().includes(query));
+    });
 
     const filterBanner = document.getElementById('emp-filter-banner');
     let filteredSum = 0;
@@ -2301,9 +2506,9 @@
     });
 
     if (filterBanner) {
-      if (query) {
+      if (query || dateFilter.isActive) {
         filterBanner.classList.remove('hidden');
-        filterBanner.textContent = `Filtered "${query}": ${filteredLogs.length} entries | Total: ₹${filteredSum}`;
+        filterBanner.textContent = `Filtered: ${filteredLogs.length} entries | Total: ₹${filteredSum}`;
       } else {
         filterBanner.classList.add('hidden');
       }
@@ -2312,7 +2517,7 @@
     const summaryEl = document.getElementById('emp-summary-list');
     const empNames = Object.keys(empMap);
     if (empNames.length === 0) {
-      summaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${query ? 'Koi employee match nahi hua.' : 'Abhi tak koi employee expense nahi hai.'}</div>`;
+      summaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${(query || dateFilter.isActive) ? 'Koi employee match nahi hua.' : 'Abhi tak koi employee expense nahi hai.'}</div>`;
     } else {
       summaryEl.innerHTML = empNames.map(eName => {
         const d = empMap[eName];
@@ -2352,15 +2557,16 @@
 
   function shareEmpReportWA() {
     ensureEmpState();
+    const dateFilter = getDateFilterState('emp-filter-from', 'emp-filter-to');
     const searchInput = document.getElementById('emp-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const logs = query
-      ? appState.empExpenses.logs.filter(item =>
-          (item.emp && item.emp.toLowerCase().includes(query)) ||
-          (item.note && item.note.toLowerCase().includes(query)) ||
-          (item.amount && item.amount.toString().includes(query))
-        )
-      : appState.empExpenses.logs;
+    const logs = appState.empExpenses.logs.filter(item => {
+      if (!matchesDateFilter(item, dateFilter)) return false;
+      if (!query) return true;
+      return (item.emp && item.emp.toLowerCase().includes(query)) ||
+             (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.amount !== undefined && item.amount.toString().includes(query));
+    });
 
     let total = 0;
     const empMap = {};
@@ -2373,6 +2579,7 @@
     });
 
     let msg = `👥 *EMPLOYEE EXPENSE REPORT*\n`;
+    if (dateFilter.isActive) msg += `🗓️ *Period:* ${dateFilter.from ? formatIsoToReadable(dateFilter.from) : 'Start'} to ${dateFilter.to ? formatIsoToReadable(dateFilter.to) : 'Today'}\n`;
     if (query) msg += `🔍 *Filter:* ${query}\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `🔢 *Total Entries:* ${logs.length}\n`;
@@ -2389,6 +2596,14 @@
   }
 
   // ==================== UDHAAR / CHILLAR FUNCTIONS ====================
+  function clearUdhaarDateFilter() {
+    const fFrom = document.getElementById('udhaar-filter-from');
+    const fTo = document.getElementById('udhaar-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderUdhaarUI();
+  }
+
   function addUdhaar() {
     ensureUdhaarState();
     const nameInp = document.getElementById('udhaar-name-input');
@@ -2410,6 +2625,7 @@
       name,
       amount,
       note,
+      dayKey: formatDayKey(now),
       timestamp: formatDateTime(now)
     });
 
@@ -2478,20 +2694,47 @@
       }
     }
 
+    const dateFilter = getDateFilterState('udhaar-filter-from', 'udhaar-filter-to');
+    const clearBtn = document.getElementById('udhaar-filter-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !dateFilter.isActive);
+
+    const searchInput = document.getElementById('udhaar-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    const filteredList = list.filter(u => {
+      if (!matchesDateFilter(u, dateFilter)) return false;
+      if (!query) return true;
+      return (u.name && u.name.toLowerCase().includes(query)) ||
+             (u.note && u.note.toLowerCase().includes(query)) ||
+             (u.amount !== undefined && u.amount.toString().includes(query));
+    });
+
+    const bannerEl = document.getElementById('udhaar-filter-banner');
+    if (bannerEl) {
+      if (query || dateFilter.isActive) {
+        let fSum = 0;
+        filteredList.forEach(u => fSum += u.amount);
+        bannerEl.classList.remove('hidden');
+        bannerEl.textContent = `Filtered: ${filteredList.length} entries | Baki: ₹${fSum}`;
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+    }
+
     const listEl = document.getElementById('udhaar-list');
-    if (list.length === 0) {
-      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Koi pending udhaar nahi hai.</div>`;
+    if (filteredList.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${(query || dateFilter.isActive) ? 'Koi udhaar match nahi hua.' : 'Koi pending udhaar nahi hai.'}</div>`;
       return;
     }
 
-    listEl.innerHTML = list.map(u => `
+    listEl.innerHTML = filteredList.map(u => `
       <div class="log-item">
         <div>
-          <div class="log-desc">📝 ${u.name}</div>
-          <div class="log-meta">${u.timestamp} • ${u.note}</div>
+          <div class="log-desc">📝 ${highlightText(u.name, query)}</div>
+          <div class="log-meta">${u.timestamp} • ${highlightText(u.note, query)}</div>
         </div>
         <div style="display:flex; align-items:center; gap:6px;">
-          <span style="font-weight:800; font-size:0.9rem;" class="c-amber">₹${u.amount}</span>
+          <span style="font-weight:800; font-size:0.9rem;" class="c-amber">₹${highlightText(u.amount, query)}</span>
           <button class="btn btn-green btn-sm" style="padding:4px 8px; font-size:0.7rem;" onclick="clearUdhaarAsCashIn(${u.id})">✓ Clear</button>
           <button class="btn btn-sm" style="padding:2px 6px; font-size:0.7rem; color:var(--muted);" onclick="deleteUdhaar(${u.id})">✕</button>
         </div>
@@ -2501,16 +2744,46 @@
 
   function shareUdhaarReportWA() {
     ensureUdhaarState();
+    const dateFilter = getDateFilterState('udhaar-filter-from', 'udhaar-filter-to');
+    const searchInput = document.getElementById('udhaar-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const filteredList = appState.udhaarList.filter(u => {
+      if (!matchesDateFilter(u, dateFilter)) return false;
+      if (!query) return true;
+      return (u.name && u.name.toLowerCase().includes(query)) ||
+             (u.note && u.note.toLowerCase().includes(query)) ||
+             (u.amount !== undefined && u.amount.toString().includes(query));
+    });
+
     let total = 0;
-    appState.udhaarList.forEach(u => total += u.amount);
-    let msg = `📝 *PENDING UDHAAR LIST*\n━━━━━━━━━━━━━━━━━━━━━\n`;
-    if (appState.udhaarList.length === 0) msg += `_No pending udhaar._\n`;
-    else appState.udhaarList.forEach((u, i) => { msg += `${i + 1}. ${u.name} (${u.note}) ➔ *₹${u.amount}*\n`; });
+    filteredList.forEach(u => total += u.amount);
+    let msg = `📝 *PENDING UDHAAR LIST*\n`;
+    if (dateFilter.isActive) msg += `🗓️ *Period:* ${dateFilter.from ? formatIsoToReadable(dateFilter.from) : 'Start'} to ${dateFilter.to ? formatIsoToReadable(dateFilter.to) : 'Today'}\n`;
+    if (query) msg += `🔍 *Filter:* ${query}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
+    if (filteredList.length === 0) msg += `_No pending udhaar._\n`;
+    else filteredList.forEach((u, i) => { msg += `${i + 1}. ${u.name} (${u.note}) ➔ *₹${u.amount}*\n`; });
     msg += `━━━━━━━━━━━━━━━━━━━━━\n📌 *Total Baki:* *₹${total}*`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   // ==================== PARTY PAYMENT (OUT) & EXTRA CD IN FUNCTIONS ====================
+  function clearPartyDateFilter() {
+    const fFrom = document.getElementById('party-filter-from');
+    const fTo = document.getElementById('party-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderPartyUI();
+  }
+
+  function clearPartyCdDateFilter() {
+    const fFrom = document.getElementById('party-cd-filter-from');
+    const fTo = document.getElementById('party-cd-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderPartyUI();
+  }
+
   function addPartyPayment() {
     ensurePartyState();
     const nameInp = document.getElementById('party-name-input');
@@ -2642,6 +2915,15 @@
     const logs = appState.partyPayments.logs;
     const cdLogs = appState.partyPayments.cdLogs;
     const todayKey = formatDayKey(new Date());
+
+    const outDateFilter = getDateFilterState('party-filter-from', 'party-filter-to');
+    const outClearBtn = document.getElementById('party-filter-clear');
+    if (outClearBtn) outClearBtn.classList.toggle('hidden', !outDateFilter.isActive);
+
+    const cdDateFilter = getDateFilterState('party-cd-filter-from', 'party-cd-filter-to');
+    const cdClearBtn = document.getElementById('party-cd-filter-clear');
+    if (cdClearBtn) cdClearBtn.classList.toggle('hidden', !cdDateFilter.isActive);
+
     const searchInput = document.getElementById('party-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
@@ -2697,13 +2979,13 @@
     }
 
     // Render Cash OUT list
-    const filteredLogs = query
-      ? logs.filter(item =>
-          (item.party && item.party.toLowerCase().includes(query)) ||
-          (item.note && item.note.toLowerCase().includes(query)) ||
-          (item.amount && item.amount.toString().includes(query))
-        )
-      : logs;
+    const filteredLogs = logs.filter(item => {
+      if (!matchesDateFilter(item, outDateFilter)) return false;
+      if (!query) return true;
+      return (item.party && item.party.toLowerCase().includes(query)) ||
+             (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.amount !== undefined && item.amount.toString().includes(query));
+    });
 
     const filterBanner = document.getElementById('party-filter-banner');
     let filteredSum = 0;
@@ -2718,9 +3000,9 @@
     });
 
     if (filterBanner) {
-      if (query) {
+      if (query || outDateFilter.isActive) {
         filterBanner.classList.remove('hidden');
-        filterBanner.textContent = `Filtered "${query}": ${filteredLogs.length} payments | Total Paid: ₹${filteredSum}`;
+        filterBanner.textContent = `Filtered: ${filteredLogs.length} payments | Total Paid: ₹${filteredSum}`;
       } else {
         filterBanner.classList.add('hidden');
       }
@@ -2729,7 +3011,7 @@
     const summaryEl = document.getElementById('party-summary-list');
     const partyNames = Object.keys(partyMap);
     if (partyNames.length === 0) {
-      summaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${query ? 'Koi party match nahi hui.' : 'Abhi tak koi party payment nahi hai.'}</div>`;
+      summaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${(query || outDateFilter.isActive) ? 'Koi party match nahi hui.' : 'Abhi tak koi party payment nahi hai.'}</div>`;
     } else {
       summaryEl.innerHTML = partyNames.map(pName => {
         const d = partyMap[pName];
@@ -2768,13 +3050,13 @@
     // Render Extra CD IN list
     const cdSearchInput = document.getElementById('party-cd-search-input');
     const cdQuery = cdSearchInput ? cdSearchInput.value.trim().toLowerCase() : '';
-    const filteredCdLogs = cdQuery
-      ? cdLogs.filter(item =>
-          (item.party && item.party.toLowerCase().includes(cdQuery)) ||
-          (item.note && item.note.toLowerCase().includes(cdQuery)) ||
-          (item.amount && item.amount.toString().includes(cdQuery))
-        )
-      : cdLogs;
+    const filteredCdLogs = cdLogs.filter(item => {
+      if (!matchesDateFilter(item, cdDateFilter)) return false;
+      if (!cdQuery) return true;
+      return (item.party && item.party.toLowerCase().includes(cdQuery)) ||
+             (item.note && item.note.toLowerCase().includes(cdQuery)) ||
+             (item.amount !== undefined && item.amount.toString().includes(cdQuery));
+    });
 
     const cdFilterBanner = document.getElementById('party-cd-filter-banner');
     let cdFilteredSum = 0;
@@ -2789,9 +3071,9 @@
     });
 
     if (cdFilterBanner) {
-      if (cdQuery) {
+      if (cdQuery || cdDateFilter.isActive) {
         cdFilterBanner.classList.remove('hidden');
-        cdFilterBanner.textContent = `Filtered "${cdQuery}": ${filteredCdLogs.length} entries | Total CD IN: ₹${cdFilteredSum}`;
+        cdFilterBanner.textContent = `Filtered: ${filteredCdLogs.length} entries | Total CD IN: ₹${cdFilteredSum}`;
       } else {
         cdFilterBanner.classList.add('hidden');
       }
@@ -2800,7 +3082,7 @@
     const cdSummaryEl = document.getElementById('party-cd-summary-list');
     const cdPartyNames = Object.keys(cdPartyMap);
     if (cdPartyNames.length === 0) {
-      cdSummaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${cdQuery ? 'Koi party match nahi hui.' : 'Abhi tak koi Extra CD IN entry nahi hai.'}</div>`;
+      cdSummaryEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${(cdQuery || cdDateFilter.isActive) ? 'Koi party match nahi hui.' : 'Abhi tak koi Extra CD IN entry nahi hai.'}</div>`;
     } else {
       cdSummaryEl.innerHTML = cdPartyNames.map(pName => {
         const d = cdPartyMap[pName];
@@ -2839,15 +3121,16 @@
 
   function sharePartyReportWA() {
     ensurePartyState();
+    const outDateFilter = getDateFilterState('party-filter-from', 'party-filter-to');
     const searchInput = document.getElementById('party-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const logs = query
-      ? appState.partyPayments.logs.filter(item =>
-          (item.party && item.party.toLowerCase().includes(query)) ||
-          (item.note && item.note.toLowerCase().includes(query)) ||
-          (item.amount && item.amount.toString().includes(query))
-        )
-      : appState.partyPayments.logs;
+    const logs = appState.partyPayments.logs.filter(item => {
+      if (!matchesDateFilter(item, outDateFilter)) return false;
+      if (!query) return true;
+      return (item.party && item.party.toLowerCase().includes(query)) ||
+             (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.amount !== undefined && item.amount.toString().includes(query));
+    });
 
     let total = 0;
     const partyMap = {};
@@ -2860,6 +3143,7 @@
     });
 
     let msg = `🏢 *PARTY PAYMENT HISAAB REPORT*\n`;
+    if (outDateFilter.isActive) msg += `🗓️ *Period:* ${outDateFilter.from ? formatIsoToReadable(outDateFilter.from) : 'Start'} to ${outDateFilter.to ? formatIsoToReadable(outDateFilter.to) : 'Today'}\n`;
     if (query) msg += `🔍 *Filter:* ${query}\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `🔢 *Total Payments:* ${logs.length}\n`;
@@ -2877,15 +3161,16 @@
 
   function sharePartyCdReportWA() {
     ensurePartyState();
+    const cdDateFilter = getDateFilterState('party-cd-filter-from', 'party-cd-filter-to');
     const searchInput = document.getElementById('party-cd-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    const logs = query
-      ? appState.partyPayments.cdLogs.filter(item =>
-          (item.party && item.party.toLowerCase().includes(query)) ||
-          (item.note && item.note.toLowerCase().includes(query)) ||
-          (item.amount && item.amount.toString().includes(query))
-        )
-      : appState.partyPayments.cdLogs;
+    const logs = appState.partyPayments.cdLogs.filter(item => {
+      if (!matchesDateFilter(item, cdDateFilter)) return false;
+      if (!query) return true;
+      return (item.party && item.party.toLowerCase().includes(query)) ||
+             (item.note && item.note.toLowerCase().includes(query)) ||
+             (item.amount !== undefined && item.amount.toString().includes(query));
+    });
 
     let total = 0;
     const partyMap = {};
@@ -2898,6 +3183,7 @@
     });
 
     let msg = `💵 *PARTY EXTRA CD IN REPORT*\n`;
+    if (cdDateFilter.isActive) msg += `🗓️ *Period:* ${cdDateFilter.from ? formatIsoToReadable(cdDateFilter.from) : 'Start'} to ${cdDateFilter.to ? formatIsoToReadable(cdDateFilter.to) : 'Today'}\n`;
     if (query) msg += `🔍 *Filter:* ${query}\n`;
     msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `🔢 *Total Entries:* ${logs.length}\n`;
@@ -2914,6 +3200,14 @@
   }
 
   // ==================== DB (DAAN BHIKARI) FUNCTIONS ====================
+  function clearDbDateFilter() {
+    const fFrom = document.getElementById('db-filter-from');
+    const fTo = document.getElementById('db-filter-to');
+    if (fFrom) fFrom.value = '';
+    if (fTo) fTo.value = '';
+    renderDbUI();
+  }
+
   function setDbDefaultCoin() {
     ensureDbState();
     const input = prompt("Default DB Coin set karein (1, 2, 5, ya 10 ₹):", appState.dbLedger.defaultCoin);
@@ -2972,13 +3266,15 @@
     pushToGitHub();
   }
 
-  function calculateDbTotals() {
+  function calculateDbTotals(filter = { from: '', to: '', isActive: false }) {
     ensureDbState();
     const todayKey = formatDayKey(new Date());
-    let totalAmount = 0, todayAmount = 0, totalCount = appState.dbLedger.logs.length;
+    let totalAmount = 0, todayAmount = 0, totalCount = 0;
     const dayMap = {};
 
     [...appState.dbLedger.logs].reverse().forEach(item => {
+      if (!matchesDateFilter(item, filter)) return;
+      totalCount += 1;
       totalAmount += item.amount;
       if (item.dayKey === todayKey) todayAmount += item.amount;
       if (!dayMap[item.dayKey]) dayMap[item.dayKey] = { count: 0, amount: 0 };
@@ -2991,15 +3287,30 @@
 
   function renderDbUI() {
     ensureDbState();
-    const totals = calculateDbTotals();
+    const overallTotals = calculateDbTotals({ from: '', to: '', isActive: false });
+    const dateFilter = getDateFilterState('db-filter-from', 'db-filter-to');
+    const clearBtn = document.getElementById('db-filter-clear');
+    if (clearBtn) clearBtn.classList.toggle('hidden', !dateFilter.isActive);
+
+    const filteredTotals = calculateDbTotals(dateFilter);
     const defCoin = appState.dbLedger.defaultCoin;
 
     document.getElementById('db-default-display').textContent = `₹${defCoin}`;
     document.getElementById('db-quick-btn-amt').textContent = `₹${defCoin}`;
-    document.getElementById('db-stat-today').textContent = `₹${totals.todayAmount}`;
-    document.getElementById('db-stat-count').textContent = `${totals.totalCount}`;
-    document.getElementById('db-stat-total').textContent = `₹${totals.totalAmount}`;
-    document.getElementById('db-total-badge').textContent = `₹${totals.totalAmount}`;
+    document.getElementById('db-stat-today').textContent = `₹${overallTotals.todayAmount}`;
+    document.getElementById('db-stat-count').textContent = `${overallTotals.totalCount}`;
+    document.getElementById('db-stat-total').textContent = `₹${overallTotals.totalAmount}`;
+    document.getElementById('db-total-badge').textContent = `₹${overallTotals.totalAmount}`;
+
+    const filterSummaryEl = document.getElementById('db-filter-summary');
+    if (filterSummaryEl) {
+      if (dateFilter.isActive) {
+        filterSummaryEl.classList.remove('hidden');
+        filterSummaryEl.textContent = `Selected (${dateFilter.from ? formatIsoToReadable(dateFilter.from) : 'Start'} ➔ ${dateFilter.to ? formatIsoToReadable(dateFilter.to) : 'Today'}): ${filteredTotals.totalCount} entries | Total DB: ₹${filteredTotals.totalAmount}`;
+      } else {
+        filterSummaryEl.classList.add('hidden');
+      }
+    }
 
     const shiftBadge = document.getElementById('db-shift-indicator');
     if (shiftBadge) {
@@ -3014,18 +3325,18 @@
     }
 
     const dayListEl = document.getElementById('db-daywise-list');
-    const dayKeys = Object.keys(totals.dayMap).reverse();
+    const dayKeys = Object.keys(filteredTotals.dayMap).reverse();
     if (dayKeys.length === 0) {
-      dayListEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">Abhi tak koi DB entry nahi hai.</div>`;
+      dayListEl.innerHTML = `<div style="color:var(--muted); font-size:0.8rem; text-align:center; padding:10px;">${dateFilter.isActive ? 'Is date range me koi DB entry nahi hai.' : 'Abhi tak koi DB entry nahi hai.'}</div>`;
     } else {
       dayListEl.innerHTML = dayKeys.map(day => {
-        const d = totals.dayMap[day];
+        const d = filteredTotals.dayMap[day];
         return `<div class="day-pill"><span style="font-weight:700; color:var(--text);">${day}</span><span><span class="badge badge-red" style="margin-right:6px;">${d.count}x</span><strong class="c-red">₹${d.amount}</strong></span></div>`;
       }).join('');
     }
 
     const logsEl = document.getElementById('db-logs-list');
-    const logs = appState.dbLedger.logs;
+    const logs = appState.dbLedger.logs.filter(item => matchesDateFilter(item, dateFilter));
     document.getElementById('db-log-count').textContent = `${logs.length} logs`;
 
     if (logs.length === 0) {
@@ -3045,12 +3356,16 @@
   }
 
   function shareDbReportWA() {
-    const totals = calculateDbTotals();
-    let msg = `🪙 *DB (DAAN BHIKARI) HISAAB REPORT*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    const dateFilter = getDateFilterState('db-filter-from', 'db-filter-to');
+    const totals = calculateDbTotals(dateFilter);
+    let msg = `🪙 *DB (DAAN BHIKARI) HISAAB REPORT*\n`;
+    if (dateFilter.isActive) msg += `🗓️ *Period:* ${dateFilter.from ? formatIsoToReadable(dateFilter.from) : 'Start'} to ${dateFilter.to ? formatIsoToReadable(dateFilter.to) : 'Today'}\n`;
+    msg += `━━━━━━━━━━━━━━━━━━━━━\n`;
     msg += `📅 *Aaj Ka DB:* ₹${totals.todayAmount}\n🔢 *Total Entries:* ${totals.totalCount}\n💸 *Total DB Out:* *₹${totals.totalAmount}*\n━━━━━━━━━━━━━━━━━━━━━\n📊 *DAY-WISE BREAKDOWN:*\n`;
-    const dayKeys = Object.keys(totals.dayMap).reverse().slice(0, 15);
-    if (dayKeys.length === 0) msg += `_No entries._\n`;
-    else dayKeys.forEach(day => { const d = totals.dayMap[day]; msg += `• ${day} (${d.count}x) = *₹${d.amount}*\n`; });
+    const dayKeys = Object.keys(totals.dayMap).reverse();
+    const keysToPrint = dateFilter.isActive ? dayKeys : dayKeys.slice(0, 15);
+    if (keysToPrint.length === 0) msg += `_No entries._\n`;
+    else keysToPrint.forEach(day => { const d = totals.dayMap[day]; msg += `• ${day} (${d.count}x) = *₹${d.amount}*\n`; });
     msg += `━━━━━━━━━━━━━━━━━━━━━\n_Daily Galla InOut Ledger_`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
