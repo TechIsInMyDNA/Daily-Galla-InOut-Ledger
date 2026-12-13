@@ -213,7 +213,7 @@
       border: 1px solid var(--card-border);
       background: #0b1120;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -233,6 +233,11 @@
       border-color: var(--red);
       background: rgba(244, 63, 94, 0.12);
       color: var(--red);
+    }
+    .mode-pill.active-amber {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
     }
 
     /* Undo Bar */
@@ -487,7 +492,7 @@
   <div id="view-history" class="card hidden" style="width:100%;">
     <div class="flex-between" style="margin-bottom:10px;">
       <h3 style="font-size:0.95rem;">Past Shift Archives</h3>
-      <span style="font-size:0.75rem; color:var(--muted);">Click card to expand | Share to WA</span>
+      <span style="font-size:0.72rem; color:var(--muted);">Keys: [0] All | [Q] Mera | [W] Pappa | [M] Search</span>
     </div>
 
     <!-- Total Gullak 1% Savings Tracker (Cash + UPI) -->
@@ -538,11 +543,18 @@
       </div>
     </div>
 
+    <!-- History Shift Owner Sub-Tabs -->
+    <div class="mode-pill-group">
+      <button type="button" id="hist-sub-all-btn" class="mode-pill active-upi" tabindex="-1" onclick="switchHistorySubTab('ALL')">📋 Sabhi (<span id="hist-count-all">0</span>) [0]</button>
+      <button type="button" id="hist-sub-my-btn" class="mode-pill" tabindex="-1" onclick="switchHistorySubTab('MY')">⚡ Mera Shift (<span id="hist-count-my">0</span>) [Q]</button>
+      <button type="button" id="hist-sub-pappa-btn" class="mode-pill" tabindex="-1" onclick="switchHistorySubTab('PAPPA')">👨 Pappa Shift (<span id="hist-count-pappa">0</span>) [W]</button>
+    </div>
+
     <div style="margin-bottom:12px;">
       <input 
         type="text" 
         id="history-search-input" 
-        placeholder="🔍 Search note, reason, or amount (e.g. Chai, 500, Ramesh)..." 
+        placeholder="🔍 Search note, reason, or amount (e.g. Chai, 500, Ramesh)... [M]" 
         oninput="renderHistory()" 
         style="background: #090d16; font-size: 0.85rem;"
       />
@@ -1360,6 +1372,8 @@
   let isSyncing = false;
   let pendingPush = false;
   let activeTab = 'active';
+  let historySubTab = 'ALL';
+  let openHistoryIds = new Set();
   let partySubTab = 'OUT';
   let currentTxMode = 'CASH';
   let lastDeletedEntry = null;
@@ -1515,7 +1529,6 @@
 
     if (tab === 'history') {
       renderHistory();
-      setTimeout(() => { const el = document.getElementById('history-search-input'); if (el) el.focus(); }, 100);
     } else if (tab === 'chai') {
       renderChaiUI();
     } else if (tab === 'db') {
@@ -1537,6 +1550,17 @@
       renderDenomUI();
       setTimeout(() => { const el = document.getElementById('dn-n500'); if (el) el.focus(); }, 100);
     }
+  }
+
+  function switchHistorySubTab(sub) {
+    historySubTab = sub;
+    const allBtn = document.getElementById('hist-sub-all-btn');
+    const myBtn = document.getElementById('hist-sub-my-btn');
+    const pappaBtn = document.getElementById('hist-sub-pappa-btn');
+    if (allBtn) allBtn.className = sub === 'ALL' ? 'mode-pill active-upi' : 'mode-pill';
+    if (myBtn) myBtn.className = sub === 'MY' ? 'mode-pill active-cash' : 'mode-pill';
+    if (pappaBtn) pappaBtn.className = sub === 'PAPPA' ? 'mode-pill active-amber' : 'mode-pill';
+    renderHistory();
   }
 
   function switchPartySubTab(sub, shouldFocus = false) {
@@ -1682,6 +1706,8 @@
     const typeSelect = document.getElementById('tx-type');
     const upiBankSelect = document.getElementById('tx-upi-bank');
 
+    const historySearchInp = document.getElementById('history-search-input');
+
     const customCupsInput = document.getElementById('custom-chai-cups');
     const customEmpInput = document.getElementById('custom-emp-name');
     const chaiPayAmtInput = document.getElementById('chai-pay-amount');
@@ -1737,6 +1763,12 @@
     upiBankSelect.addEventListener('keydown', (e) => {
       if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); saveBtn.focus(); }
     });
+
+    if (historySearchInp) {
+      historySearchInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); blurActiveElement(); }
+      });
+    }
 
     // Chai Tab: Rotate inside Atul Chaiwala Hisaab section (Custom Cups <-> Paid Amount <-> Payment Note <-> Record Payment)
     customCupsInput.addEventListener('keydown', (e) => {
@@ -1884,6 +1916,14 @@
       if (key === 'u' && activeTab !== 'chai') { e.preventDefault(); switchTab('udhaar'); return; }
       if (key === 'e') { e.preventDefault(); switchTab('emp'); return; }
       if (key === 'n') { e.preventDefault(); switchTab('denom'); return; }
+
+      if (activeTab === 'history') {
+        if (key === '0') { e.preventDefault(); switchHistorySubTab('ALL'); return; }
+        if (key === 'q') { e.preventDefault(); switchHistorySubTab('MY'); return; }
+        if (key === 'w') { e.preventDefault(); switchHistorySubTab('PAPPA'); return; }
+        if ((key === 'm' || e.key === '/') && historySearchInp) { e.preventDefault(); historySearchInp.focus(); return; }
+        return;
+      }
 
       if (activeTab === 'party') {
         if (key === 'q') { e.preventDefault(); switchPartySubTab('OUT', true); return; }
@@ -4152,6 +4192,15 @@
     const searchInput = document.getElementById('history-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
+    const pappaCount = history.filter(s => Boolean(s.isPappa)).length;
+    const myCount = history.length - pappaCount;
+    const countAllEl = document.getElementById('hist-count-all');
+    const countMyEl = document.getElementById('hist-count-my');
+    const countPappaEl = document.getElementById('hist-count-pappa');
+    if (countAllEl) countAllEl.textContent = `${history.length}`;
+    if (countMyEl) countMyEl.textContent = `${myCount}`;
+    if (countPappaEl) countPappaEl.textContent = `${pappaCount}`;
+
     updateGullakSummaryBanner();
     updateAnalyticsSummary();
 
@@ -4162,6 +4211,9 @@
 
     let renderedCount = 0;
     const htmlCards = history.map((s, idx) => {
+      if (historySubTab === 'MY' && s.isPappa) return '';
+      if (historySubTab === 'PAPPA' && !s.isPappa) return '';
+
       let hasMatchingEntry = false;
       if (query) {
         hasMatchingEntry = (s.entries || []).some(e => (e.desc && e.desc.toLowerCase().includes(query)) || (e.amount && e.amount.toString().includes(query)) || (e.bank && e.bank.toLowerCase().includes(query)));
@@ -4176,7 +4228,9 @@
 
       const checkInDisp = s.checkinTime || 'N/A';
       const checkOutDisp = s.checkoutTime ? s.checkoutTime.split(', ')[1] || s.checkoutTime : 'Closed';
-      const shouldAutoOpen = query && hasMatchingEntry;
+      const shiftKey = String(s.id ?? idx);
+      const isManuallyOpen = openHistoryIds.has(shiftKey);
+      const shouldOpen = isManuallyOpen || (query && hasMatchingEntry);
       const gullakAmt = getShiftGullakAmount(s);
       const isGullakDone = Boolean(s.gullakDone);
 
@@ -4197,14 +4251,14 @@
       const pappaTag = s.isPappa ? '<span class="badge badge-amber" style="margin-left:6px; font-size:0.62rem;">👨 Pappa</span>' : '';
 
       return `
-        <div class="history-card ${shouldAutoOpen ? 'active-card-open' : ''}" id="hist-card-${idx}" onclick="toggleHistoryDetails(${idx})">
+        <div class="history-card ${shouldOpen ? 'active-card-open' : ''}" id="hist-card-${idx}" onclick="toggleHistoryDetails(${idx}, '${shiftKey}')">
           <div class="flex-between">
             <div>
               <div style="font-weight:700; font-size:0.9rem; color:var(--primary); display:flex; align-items:center; flex-wrap:wrap;">
                 ${checkInDisp} ➔ ${checkOutDisp}
                 <span class="chevron-icon">▼</span>
                 ${pappaTag}
-                ${shouldAutoOpen ? '<span class="badge badge-amber" style="margin-left:6px; font-size:0.65rem;">Match Found</span>' : ''}
+                ${(query && hasMatchingEntry) ? '<span class="badge badge-amber" style="margin-left:6px; font-size:0.65rem;">Match Found</span>' : ''}
               </div>
               <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;">
                 Opening: ₹${s.openingCash || 0} | In: +₹${s.totalIn || 0} | Out: -₹${s.totalOut || 0}
@@ -4227,7 +4281,7 @@
           </div>
           ${upiGullakRow}
 
-          <div id="hist-detail-${idx}" class="history-details ${shouldAutoOpen ? 'open' : ''}" onclick="event.stopPropagation()">
+          <div id="hist-detail-${idx}" class="history-details ${shouldOpen ? 'open' : ''}" onclick="event.stopPropagation()">
             <div class="flex-between" style="margin-bottom:8px;">
               <span style="font-size:0.75rem; color:var(--muted); font-weight:700;">SHIFT AUDIT BREAKDOWN (${s.entries ? s.entries.length : 0})</span>
               <button class="btn btn-wa btn-sm" onclick="exportShiftToWhatsApp(${idx})">📤 Share to WhatsApp</button>
@@ -4254,17 +4308,30 @@
       `;
     }).join('');
 
-    container.innerHTML = (query && renderedCount === 0)
-      ? `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">Koi entry ya amount match nahi hua: "<b>${query}</b>"</div>`
-      : htmlCards;
+    if (renderedCount === 0) {
+      if (query) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">Koi entry ya amount match nahi hua: "<b>${query}</b>"</div>`;
+      } else {
+        const emptyLabel = historySubTab === 'PAPPA' ? 'Abhi tak koi Pappa Shift archive nahi hai.' : 'Abhi tak aapki koi shift archive nahi hai.';
+        container.innerHTML = `<div style="color:var(--muted); font-size:0.82rem; text-align:center; padding:16px;">${emptyLabel}</div>`;
+      }
+      return;
+    }
+
+    container.innerHTML = htmlCards;
   }
 
-  function toggleHistoryDetails(idx) {
+  function toggleHistoryDetails(idx, shiftKey) {
     const detailEl = document.getElementById(`hist-detail-${idx}`);
     const cardEl = document.getElementById(`hist-card-${idx}`);
     if (detailEl && cardEl) {
-      detailEl.classList.toggle('open');
-      cardEl.classList.toggle('active-card-open');
+      const willOpen = !detailEl.classList.contains('open');
+      detailEl.classList.toggle('open', willOpen);
+      cardEl.classList.toggle('active-card-open', willOpen);
+      if (shiftKey !== undefined) {
+        if (willOpen) openHistoryIds.add(String(shiftKey));
+        else openHistoryIds.delete(String(shiftKey));
+      }
     }
   }
 
