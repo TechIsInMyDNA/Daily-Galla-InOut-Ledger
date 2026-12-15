@@ -19,10 +19,10 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 12px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
+    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 112px; }
     .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; }
-    .btn { background: var(--card-border); color: var(--text); border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.15s; }
+    .btn { background: var(--card-border); color: var(--text); border: none; padding: 11px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; min-height: 42px; transition: 0.15s; }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #000; font-weight: 700; }
@@ -30,14 +30,45 @@
     .btn-red { background: var(--red); color: #fff; font-weight: 700; }
     .btn-amber { background: var(--amber); color: #000; font-weight: 700; }
     .btn-wa { background: #25D366; color: #000; font-weight: 700; }
-    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
-    .tab-btn { flex: 1; padding: 8px 1px; background: transparent; border: 1px solid var(--card-border); color: var(--muted); border-radius: 8px; font-weight: 700; font-size: 0.58rem; cursor: pointer; text-align: center; line-height: 1.2; }
-    .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; min-height: 34px; }
+
+    /* Option 1: Mobile Bottom Dock (4x2 Grid) */
+    .main-tabs-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 950;
+      background: rgba(13, 21, 39, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--card-border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .tab-btn {
+      padding: 6px 3px;
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      min-height: 40px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      transition: 0.15s;
+    }
+    .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+
     .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
-    input, select { background: #0b1120; border: 1px solid var(--card-border); color: #fff; padding: 10px; border-radius: 8px; font-size: 0.95rem; width: 100%; }
+    input, select { background: #0b1120; border: 1px solid var(--card-border); color: #fff; padding: 10px; border-radius: 8px; font-size: 16px; min-height: 42px; width: 100%; }
     input:focus, select:focus { border-color: var(--primary); outline: none; }
-    input[type="date"] { color-scheme: dark; font-size: 0.8rem; padding: 6px 8px; }
+    input[type="date"] { color-scheme: dark; font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 6px; }
@@ -48,9 +79,9 @@
     .c-red { color: var(--red); }
     .c-primary { color: var(--primary); }
     .c-amber { color: var(--amber); }
-    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .log-item:last-child { border-bottom: none; }
-    .log-desc { font-weight: 600; font-size: 0.88rem; }
+    .log-desc { font-weight: 600; font-size: 0.9rem; }
     .log-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .badge { padding: 3px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; display: inline-block; }
     .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid var(--green); }
@@ -60,7 +91,7 @@
     .badge-primary { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid var(--primary); }
     .hidden { display: none !important; }
     .sync-text { font-size: 0.72rem; color: var(--muted); font-family: monospace; }
-    .kbd-tag { background: #1e293b; color: var(--primary); border: 1px solid #334155; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; }
+    .kbd-tag { background: #1e293b; color: var(--primary); border: 1px solid #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; }
     
     .history-card { 
       background: #0b1120; 
@@ -77,6 +108,45 @@
       border-color: var(--primary); 
       background: #0d1527; 
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .history-card.selected-shift-card {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+    .bulk-action-bar {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .shift-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+      cursor: pointer;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+    }
+    .shift-select-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      min-height: 15px;
+      margin: 0;
+      accent-color: var(--green);
+      cursor: pointer;
     }
     .chevron-icon { 
       font-size: 0.8rem; 
@@ -117,10 +187,10 @@
       align-items: center;
       background: #0b1120;
       border: 1px solid var(--card-border);
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
       margin-bottom: 6px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
 
     .date-filter-bar {
@@ -176,7 +246,7 @@
       text-transform: none;
       letter-spacing: 0;
       font-size: 0.76rem;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
       background: rgba(255,255,255,0.04);
       border: 1px solid var(--card-border);
@@ -195,6 +265,7 @@
     .gullak-check-label input[type="checkbox"] {
       width: 15px;
       height: 15px;
+      min-height: 15px;
       margin: 0;
       accent-color: var(--green);
       cursor: pointer;
@@ -208,12 +279,13 @@
     }
     .mode-pill {
       flex: 1;
-      padding: 7px;
+      padding: 8px 6px;
+      min-height: 38px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
       background: #0b1120;
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -296,7 +368,8 @@
     .denom-inp {
       flex: 1;
       padding: 7px 8px;
-      font-size: 0.92rem;
+      font-size: 16px;
+      min-height: 38px;
       text-align: center;
     }
     .denom-sub {
@@ -305,6 +378,68 @@
       font-weight: 800;
       font-size: 0.85rem;
       color: var(--text);
+    }
+
+    /* Option 1: Desktop 2-Column Wide Layout (>= 900px) */
+    @media (min-width: 900px) {
+      body { padding: 20px; }
+      .container {
+        max-width: 1040px;
+        display: grid;
+        grid-template-columns: 430px 1fr;
+        align-items: start;
+        gap: 16px;
+        padding-bottom: 48px;
+      }
+      .container > .card:first-child,
+      .container > #config-card {
+        grid-column: 1 / -1;
+      }
+      .main-tabs-bar {
+        position: static;
+        grid-column: 1 / -1;
+        background: var(--card);
+        backdrop-filter: none;
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: none;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 6px;
+      }
+      .tab-btn {
+        font-size: 0.72rem;
+        padding: 8px 4px;
+      }
+      #view-active {
+        grid-column: 1 / -1;
+        display: grid !important;
+        grid-template-columns: 430px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      #view-active > div:first-child,
+      #view-active > #upi-bank-stats,
+      #view-active > .grid-3 {
+        grid-column: 1;
+      }
+      #view-active > #checkin-card,
+      #view-active > #active-card {
+        grid-column: 1;
+      }
+      #view-active > .card:last-child {
+        grid-column: 2;
+        grid-row: 1 / span 6;
+      }
+      #view-history,
+      #view-chai,
+      #view-db,
+      #view-party,
+      #view-udhaar,
+      #view-emp,
+      #view-denom {
+        grid-column: 1 / -1;
+      }
     }
   </style>
 </head>
@@ -356,18 +491,6 @@
     </div>
   </div>
 
-  <!-- 8-Tab Switcher -->
-  <div style="display:flex; gap:3px;">
-    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
-    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
-    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai<br>[C] (<span id="chai-due-badge">₹0</span>)</button>
-    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB<br>[D] (<span id="db-total-badge">₹0</span>)</button>
-    <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
-    <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
-    <button id="tab-emp-btn" class="tab-btn" onclick="switchTab('emp')">👥 Emp<br>[E] (<span id="emp-total-badge">₹0</span>)</button>
-    <button id="tab-denom-btn" class="tab-btn" onclick="switchTab('denom')">💵 Notes<br>[N] (<span id="denom-count-badge">0</span>)</button>
-  </div>
-
   <!-- ================= TAB 1: ACTIVE SHIFT VIEW ================= -->
   <div id="view-active" class="flex-between" style="flex-direction:column; gap:12px; width:100%;">
     <div class="flex-between" style="width:100%; padding: 0 4px;">
@@ -411,7 +534,7 @@
       <!-- Pappa Baithe Hain Toggle -->
       <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--card-border); display:flex; justify-content:space-between; align-items:center;">
         <label for="pappa-mode-toggle" style="text-transform:none; font-size:0.8rem; color:var(--amber); cursor:pointer; display:flex; align-items:center; gap:7px; margin:0;">
-          <input type="checkbox" id="pappa-mode-toggle" onchange="togglePappaMode(this.checked)" style="width:16px; height:16px; accent-color:var(--amber); cursor:pointer;" />
+          <input type="checkbox" id="pappa-mode-toggle" onchange="togglePappaMode(this.checked)" style="width:16px; height:16px; min-height:16px; accent-color:var(--amber); cursor:pointer;" />
           👨 Pappa Baithe Hain (Log to Pappa's Shift)
         </label>
         <span id="pappa-mode-badge" class="badge badge-amber hidden">ON</span>
@@ -550,6 +673,15 @@
       <button type="button" id="hist-sub-pappa-btn" class="mode-pill" tabindex="-1" onclick="switchHistorySubTab('PAPPA')">👨 Pappa Shift (<span id="hist-count-pappa">0</span>) [W]</button>
     </div>
 
+    <!-- Bulk Selection & Consolidated WhatsApp Report Bar -->
+    <div id="history-bulk-bar" class="bulk-action-bar">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" tabindex="-1" onclick="selectVisibleHistoryShifts()">☑ Select Visible</button>
+        <button type="button" id="btn-clear-hist-sel" class="btn btn-sm hidden" tabindex="-1" onclick="clearHistorySelection()">✕ Clear (<span id="hist-sel-count">0</span>)</button>
+      </div>
+      <button type="button" id="btn-share-bulk-wa" class="btn btn-wa btn-sm hidden" tabindex="-1" onclick="exportConsolidatedWhatsApp()">📤 Consolidated WA (<span id="hist-sel-wa-count">0</span>)</button>
+    </div>
+
     <div style="margin-bottom:12px;">
       <input 
         type="text" 
@@ -624,7 +756,7 @@
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; margin-top:4px;">
-        <input type="checkbox" id="chai-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <input type="checkbox" id="chai-sync-galla" checked tabindex="-1" style="width:16px; height:16px; min-height:16px; accent-color:var(--primary);" />
         <label for="chai-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
           Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
@@ -660,7 +792,7 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="emp-chai-sync-galla" checked tabindex="-1" style="width:15px; height:15px; accent-color:var(--primary);" />
+        <input type="checkbox" id="emp-chai-sync-galla" checked tabindex="-1" style="width:15px; height:15px; min-height:15px; accent-color:var(--primary);" />
         <label for="emp-chai-sync-galla" style="text-transform:none; font-size:0.75rem; color:var(--text); cursor:pointer;">
           Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
@@ -841,7 +973,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <input type="checkbox" id="party-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
+          <input type="checkbox" id="party-sync-galla" checked tabindex="-1" style="width:16px; height:16px; min-height:16px; accent-color:var(--primary);" />
           <label for="party-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
             Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
           </label>
@@ -935,7 +1067,7 @@
         </div>
 
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-          <input type="checkbox" id="party-cd-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--green);" />
+          <input type="checkbox" id="party-cd-sync-galla" checked tabindex="-1" style="width:16px; height:16px; min-height:16px; accent-color:var(--green);" />
           <label for="party-cd-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
             Active Shift / Pappa Shift ke Galla Cash IN me auto-plus karein
           </label>
@@ -1111,7 +1243,7 @@
       </div>
 
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-        <input type="checkbox" id="emp-sync-galla" checked tabindex="-1" style="width:16px; height:16px; accent-color:var(--primary);" />
+        <input type="checkbox" id="emp-sync-galla" checked tabindex="-1" style="width:16px; height:16px; min-height:16px; accent-color:var(--primary);" />
         <label for="emp-sync-galla" style="text-transform:none; font-size:0.78rem; color:var(--text); cursor:pointer;">
           Active Shift / Pappa Shift ke Galla Cash OUT me auto-minus karein
         </label>
@@ -1254,6 +1386,18 @@
       </div>
     </div>
   </div>
+
+  <!-- 8-Tab Switcher (Bottom Dock on Mobile, Top Bar on Desktop) -->
+  <div class="main-tabs-bar">
+    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
+    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
+    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai<br>[C] (<span id="chai-due-badge">₹0</span>)</button>
+    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB<br>[D] (<span id="db-total-badge">₹0</span>)</button>
+    <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
+    <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
+    <button id="tab-emp-btn" class="tab-btn" onclick="switchTab('emp')">👥 Emp<br>[E] (<span id="emp-total-badge">₹0</span>)</button>
+    <button id="tab-denom-btn" class="tab-btn" onclick="switchTab('denom')">💵 Notes<br>[N] (<span id="denom-count-badge">0</span>)</button>
+  </div>
 </div>
 
 <script>
@@ -1374,6 +1518,7 @@
   let activeTab = 'active';
   let historySubTab = 'ALL';
   let openHistoryIds = new Set();
+  let selectedHistoryKeys = new Set();
   let partySubTab = 'OUT';
   let currentTxMode = 'CASH';
   let lastDeletedEntry = null;
@@ -4038,6 +4183,104 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(report)}`, '_blank');
   }
 
+  function toggleShiftSelection(shiftKey, isChecked) {
+    const keyStr = String(shiftKey);
+    if (isChecked) selectedHistoryKeys.add(keyStr);
+    else selectedHistoryKeys.delete(keyStr);
+    renderHistory();
+  }
+
+  function selectVisibleHistoryShifts() {
+    const history = appState.history || [];
+    const searchInput = document.getElementById('history-search-input');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    let addedAny = false;
+
+    history.forEach((s, idx) => {
+      if (historySubTab === 'MY' && s.isPappa) return;
+      if (historySubTab === 'PAPPA' && !s.isPappa) return;
+      if (query) {
+        const matched = (s.entries || []).some(e =>
+          (e.desc && e.desc.toLowerCase().includes(query)) ||
+          (e.amount && e.amount.toString().includes(query)) ||
+          (e.bank && e.bank.toLowerCase().includes(query))
+        );
+        if (!matched) return;
+      }
+      selectedHistoryKeys.add(String(s.id ?? idx));
+      addedAny = true;
+    });
+
+    if (addedAny) renderHistory();
+  }
+
+  function clearHistorySelection() {
+    selectedHistoryKeys.clear();
+    renderHistory();
+  }
+
+  function exportConsolidatedWhatsApp() {
+    const history = appState.history || [];
+    const chosen = [];
+    history.forEach((s, idx) => {
+      const keyStr = String(s.id ?? idx);
+      if (selectedHistoryKeys.has(keyStr)) chosen.push(s);
+    });
+    if (chosen.length === 0) {
+      alert("Kripya kam se kam ek shift select karein!");
+      return;
+    }
+
+    let sumOpen = 0, sumIn = 0, sumOut = 0, sumExpected = 0, sumCounted = 0, sumDisc = 0, sumUpi = 0, totalEntries = 0;
+    chosen.forEach(s => {
+      const exp = s.expectedCash ?? ((s.openingCash || 0) + (s.totalIn || 0) - (s.totalOut || 0));
+      const cnt = s.actualCashCounted ?? exp;
+      const disc = s.discrepancy ?? (cnt - exp);
+      sumOpen += Number(s.openingCash || 0);
+      sumIn += Number(s.totalIn || 0);
+      sumOut += Number(s.totalOut || 0);
+      sumExpected += Number(exp || 0);
+      sumCounted += Number(cnt || 0);
+      sumDisc += Number(disc || 0);
+      sumUpi += Number(s.upiNet || 0);
+      totalEntries += (s.entries ? s.entries.length : 0);
+    });
+
+    let discText = "Matched Exact";
+    if (sumDisc > 0) discText = `+₹${sumDisc} Extra`;
+    if (sumDisc < 0) discText = `-₹${Math.abs(sumDisc)} Short`;
+
+    let report = `📦 *CONSOLIDATED SHIFT AUDIT REPORT (${chosen.length} SHIFTS)*\n━━━━━━━━━━━━━━━━━━━━━\n`;
+    report += `💵 *Total Opening:* ₹${sumOpen}\n`;
+    report += `📈 *Total Cash IN:* ₹${sumIn}\n`;
+    report += `📉 *Total Cash OUT:* ₹${sumOut}\n`;
+    report += `⚖️ *Total Expected:* ₹${sumExpected}\n`;
+    report += `🧾 *Total Counted:* ₹${sumCounted}\n`;
+    report += `📌 *Net Tally:* ${discText}\n`;
+    if (sumUpi !== 0) report += `📲 *Total UPI Net:* ${sumUpi >= 0 ? '+' : ''}₹${sumUpi}\n`;
+    report += `━━━━━━━━━━━━━━━━━━━━━\n📋 *SELECTED SHIFTS BREAKDOWN:*\n`;
+
+    chosen.forEach((s, i) => {
+      const owner = s.isPappa ? '👨 Pappa' : '⚡ Mera';
+      const exp = s.expectedCash ?? ((s.openingCash || 0) + (s.totalIn || 0) - (s.totalOut || 0));
+      const cnt = s.actualCashCounted ?? exp;
+      report += `\n*${i + 1}. [${owner}] ${s.checkinTime} ➔ ${s.checkoutTime ? (s.checkoutTime.split(', ')[1] || s.checkoutTime) : 'Closed'}*\n`;
+      report += `   Open: ₹${s.openingCash || 0} | IN: +₹${s.totalIn || 0} | OUT: -₹${s.totalOut || 0} | Counted: *₹${cnt}*`;
+      if (s.upiNet) report += ` | UPI: ₹${s.upiNet}`;
+      report += `\n`;
+      if (s.entries && s.entries.length > 0) {
+        s.entries.forEach((e, j) => {
+          const sign = e.type === 'IN' ? '+₹' : '-₹';
+          const mTag = e.mode === 'UPI' ? ` [UPI${e.bank ? ' • ' + e.bank : ''}]` : '';
+          report += `   ${j + 1}) ${e.desc}${mTag} ➔ *${sign}${e.amount}*\n`;
+        });
+      }
+    });
+
+    report += `━━━━━━━━━━━━━━━━━━━━━\n📝 *Total Entries:* ${totalEntries}\n_Generated via Daily Galla InOut Ledger_`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(report)}`, '_blank');
+  }
+
   function highlightText(text, query) {
     if (!query) return text;
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -4201,6 +4444,16 @@
     if (countMyEl) countMyEl.textContent = `${myCount}`;
     if (countPappaEl) countPappaEl.textContent = `${pappaCount}`;
 
+    const selCount = selectedHistoryKeys.size;
+    const clearSelBtn = document.getElementById('btn-clear-hist-sel');
+    const shareBulkBtn = document.getElementById('btn-share-bulk-wa');
+    const selCountEl = document.getElementById('hist-sel-count');
+    const selWaCountEl = document.getElementById('hist-sel-wa-count');
+    if (clearSelBtn) clearSelBtn.classList.toggle('hidden', selCount === 0);
+    if (shareBulkBtn) shareBulkBtn.classList.toggle('hidden', selCount === 0);
+    if (selCountEl) selCountEl.textContent = `${selCount}`;
+    if (selWaCountEl) selWaCountEl.textContent = `${selCount}`;
+
     updateGullakSummaryBanner();
     updateAnalyticsSummary();
 
@@ -4230,6 +4483,7 @@
       const checkOutDisp = s.checkoutTime ? s.checkoutTime.split(', ')[1] || s.checkoutTime : 'Closed';
       const shiftKey = String(s.id ?? idx);
       const isManuallyOpen = openHistoryIds.has(shiftKey);
+      const isSelected = selectedHistoryKeys.has(shiftKey);
       const shouldOpen = isManuallyOpen || (query && hasMatchingEntry);
       const gullakAmt = getShiftGullakAmount(s);
       const isGullakDone = Boolean(s.gullakDone);
@@ -4251,8 +4505,8 @@
       const pappaTag = s.isPappa ? '<span class="badge badge-amber" style="margin-left:6px; font-size:0.62rem;">👨 Pappa</span>' : '';
 
       return `
-        <div class="history-card ${shouldOpen ? 'active-card-open' : ''}" id="hist-card-${idx}" onclick="toggleHistoryDetails(${idx}, '${shiftKey}')">
-          <div class="flex-between">
+        <div class="history-card ${shouldOpen ? 'active-card-open' : ''} ${isSelected ? 'selected-shift-card' : ''}" id="hist-card-${idx}" onclick="toggleHistoryDetails(${idx}, '${shiftKey}')">
+          <div class="flex-between" style="align-items:flex-start; gap:8px;">
             <div>
               <div style="font-weight:700; font-size:0.9rem; color:var(--primary); display:flex; align-items:center; flex-wrap:wrap;">
                 ${checkInDisp} ➔ ${checkOutDisp}
@@ -4264,9 +4518,13 @@
                 Opening: ₹${s.openingCash || 0} | In: +₹${s.totalIn || 0} | Out: -₹${s.totalOut || 0}
               </div>
             </div>
-            <div style="text-align:right;">
+            <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px;" onclick="event.stopPropagation()">
+              <label class="shift-select-label">
+                <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleShiftSelection('${shiftKey}', this.checked)" />
+                Select
+              </label>
               <div style="font-weight:800; font-size:0.95rem;">Counted: ₹${s.actualCashCounted ?? (s.expectedCash || 0)}</div>
-              <div style="margin-top:2px;">${tallyBadge}</div>
+              <div>${tallyBadge}</div>
             </div>
           </div>
 
