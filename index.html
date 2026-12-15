@@ -19,10 +19,10 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 12px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 112px; }
+    .container { width: 100%; max-width: 540px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 40px; }
     .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; }
-    .btn { background: var(--card-border); color: var(--text); border: none; padding: 11px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; min-height: 42px; transition: 0.15s; }
+    .btn { background: var(--card-border); color: var(--text); border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.15s; }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #000; font-weight: 700; }
@@ -30,45 +30,35 @@
     .btn-red { background: var(--red); color: #fff; font-weight: 700; }
     .btn-amber { background: var(--amber); color: #000; font-weight: 700; }
     .btn-wa { background: #25D366; color: #000; font-weight: 700; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; min-height: 34px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
 
-    /* Mobile Bottom Dock (4x2 Grid) */
+    /* Desktop & Split-Screen Default Top-Tabs Layout (> 600px) */
     .main-tabs-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 950;
-      background: rgba(13, 21, 39, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--card-border);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+      order: 2;
+      display: flex;
+      gap: 3px;
     }
     .tab-btn {
-      padding: 6px 3px;
-      background: #0b1120;
+      flex: 1;
+      padding: 8px 1px;
+      background: transparent;
       border: 1px solid var(--card-border);
       color: var(--muted);
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.68rem;
-      min-height: 40px;
+      font-size: 0.58rem;
       cursor: pointer;
       text-align: center;
       line-height: 1.2;
       transition: 0.15s;
     }
-    .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); }
 
     .input-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.5px; }
-    input, select { background: #0b1120; border: 1px solid var(--card-border); color: #fff; padding: 10px; border-radius: 8px; font-size: 16px; min-height: 42px; width: 100%; }
+    input, select { background: #0b1120; border: 1px solid var(--card-border); color: #fff; padding: 10px; border-radius: 8px; font-size: 0.95rem; width: 100%; }
     input:focus, select:focus { border-color: var(--primary); outline: none; }
-    input[type="date"] { color-scheme: dark; font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
+    input[type="date"] { color-scheme: dark; font-size: 0.8rem; padding: 6px 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 6px; }
@@ -79,9 +69,9 @@
     .c-red { color: var(--red); }
     .c-primary { color: var(--primary); }
     .c-amber { color: var(--amber); }
-    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .log-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
     .log-item:last-child { border-bottom: none; }
-    .log-desc { font-weight: 600; font-size: 0.9rem; }
+    .log-desc { font-weight: 600; font-size: 0.88rem; }
     .log-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .badge { padding: 3px 8px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; display: inline-block; }
     .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid var(--green); }
@@ -187,10 +177,10 @@
       align-items: center;
       background: #0b1120;
       border: 1px solid var(--card-border);
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
       margin-bottom: 6px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
 
     .date-filter-bar {
@@ -279,13 +269,12 @@
     }
     .mode-pill {
       flex: 1;
-      padding: 8px 6px;
-      min-height: 38px;
+      padding: 7px;
       border-radius: 8px;
       border: 1px solid var(--card-border);
       background: #0b1120;
       color: var(--muted);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -368,8 +357,7 @@
     .denom-inp {
       flex: 1;
       padding: 7px 8px;
-      font-size: 16px;
-      min-height: 38px;
+      font-size: 0.92rem;
       text-align: center;
     }
     .denom-sub {
@@ -380,57 +368,47 @@
       color: var(--text);
     }
 
-    /* Desktop Purana Single-Column Top-Tabs Layout (>= 900px) */
-    @media (min-width: 900px) {
-      body { padding: 12px; }
-      .container {
-        max-width: 540px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        padding-bottom: 40px;
-      }
+    /* Mobile Bottom Dock & Touch Upgrade (<= 600px) */
+    @media (max-width: 600px) {
+      .container { padding-bottom: 112px; }
+      .btn { padding: 11px 14px; font-size: 0.9rem; min-height: 42px; }
+      .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 34px; }
+      input, select { padding: 10px; font-size: 16px; min-height: 42px; }
+      input[type="date"] { font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
+      .denom-inp { font-size: 16px; min-height: 38px; }
+      .mode-pill { padding: 8px 6px; font-size: 0.76rem; min-height: 38px; }
+      .log-item { padding: 10px 0; }
+      .log-desc { font-size: 0.9rem; }
+      .day-pill { padding: 9px 11px; font-size: 0.84rem; }
       .main-tabs-bar {
-        position: static;
-        order: 2;
-        background: transparent;
-        backdrop-filter: none;
-        border: none;
-        padding: 0;
-        box-shadow: none;
-        display: flex;
-        gap: 3px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        background: rgba(13, 21, 39, 0.96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--card-border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
       }
       .tab-btn {
-        flex: 1;
-        padding: 8px 1px;
-        background: transparent;
+        padding: 6px 3px;
+        background: #0b1120;
         border: 1px solid var(--card-border);
         color: var(--muted);
         border-radius: 8px;
         font-weight: 700;
-        font-size: 0.58rem;
-        min-height: auto;
+        font-size: 0.68rem;
+        min-height: 40px;
         cursor: pointer;
         text-align: center;
         line-height: 1.2;
-        box-shadow: none;
       }
-      .tab-btn.active {
-        background: var(--card);
-        color: var(--primary);
-        border-color: var(--primary);
-        box-shadow: none;
-      }
-      .btn { padding: 10px 14px; font-size: 0.85rem; min-height: auto; }
-      .btn-sm { padding: 5px 10px; font-size: 0.75rem; min-height: auto; }
-      input, select { padding: 10px; font-size: 0.95rem; min-height: auto; }
-      input[type="date"] { font-size: 0.8rem; padding: 6px 8px; min-height: auto; }
-      .denom-inp { padding: 7px 8px; font-size: 0.92rem; min-height: auto; }
-      .mode-pill { padding: 7px; font-size: 0.75rem; min-height: auto; }
-      .log-item { padding: 9px 0; }
-      .log-desc { font-size: 0.88rem; }
-      .day-pill { padding: 8px 10px; font-size: 0.82rem; }
+      .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
     }
   </style>
 </head>
@@ -1378,7 +1356,7 @@
     </div>
   </div>
 
-  <!-- 8-Tab Switcher (Bottom Dock on Mobile, Top Bar on Desktop) -->
+  <!-- 8-Tab Switcher (Bottom Dock on Mobile <= 600px, Top Bar on Desktop > 600px) -->
   <div class="main-tabs-bar">
     <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
     <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
