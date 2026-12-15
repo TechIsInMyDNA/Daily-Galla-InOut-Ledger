@@ -380,7 +380,7 @@
       color: var(--text);
     }
 
-    /* Desktop Purana Single-Column Centered Layout (>= 900px) */
+    /* Desktop Purana Single-Column Top-Tabs Layout (>= 900px) */
     @media (min-width: 900px) {
       body { padding: 12px; }
       .container {
@@ -1536,6 +1536,12 @@
     }
   }
 
+  function pruneHistoryTrackingSets() {
+    const validKeys = new Set((appState.history || []).map((s, idx) => String(s.id ?? idx)));
+    openHistoryIds.forEach(k => { if (!validKeys.has(k)) openHistoryIds.delete(k); });
+    selectedHistoryKeys.forEach(k => { if (!validKeys.has(k)) selectedHistoryKeys.delete(k); });
+  }
+
   function ensureChaiState() {
     if (!appState.atulChai) appState.atulChai = { rate: 10, logs: [], empLogs: [] };
     if (typeof appState.atulChai.rate !== 'number' || appState.atulChai.rate <= 0) appState.atulChai.rate = 10;
@@ -2120,6 +2126,7 @@
       if (raw) {
         appState = JSON.parse(raw);
         if (!appState.history) appState.history = [];
+        pruneHistoryTrackingSets();
         ensurePappaState();
         ensureChaiState();
         ensureDbState();
@@ -2212,6 +2219,7 @@
       const decrypted = await CryptoEngine.decrypt(decodedContent, cfg.pass);
       appState = JSON.parse(decrypted);
       if (!appState.history) appState.history = [];
+      pruneHistoryTrackingSets();
       ensurePappaState();
       ensureChaiState();
       ensureDbState();
@@ -4037,6 +4045,18 @@
     };
   }
 
+  function syncHistorySubTabCounts() {
+    const history = appState.history || [];
+    const pappaCount = history.filter(s => Boolean(s.isPappa)).length;
+    const myCount = history.length - pappaCount;
+    const countAllEl = document.getElementById('hist-count-all');
+    const countMyEl = document.getElementById('hist-count-my');
+    const countPappaEl = document.getElementById('hist-count-pappa');
+    if (countAllEl) countAllEl.textContent = `${history.length}`;
+    if (countMyEl) countMyEl.textContent = `${myCount}`;
+    if (countPappaEl) countPappaEl.textContent = `${pappaCount}`;
+  }
+
   function renderUI() {
     ensurePappaState();
     const shift = appState.currentShift;
@@ -4051,6 +4071,7 @@
     const pappaBadge = document.getElementById('pappa-mode-badge');
 
     document.getElementById('history-count').textContent = (appState.history || []).length;
+    syncHistorySubTabCounts();
     if (pappaToggle) pappaToggle.checked = appState.pappaMode;
     if (pappaBadge) pappaBadge.classList.toggle('hidden', !appState.pappaMode);
 
@@ -4211,6 +4232,7 @@
   }
 
   function exportConsolidatedWhatsApp() {
+    pruneHistoryTrackingSets();
     const history = appState.history || [];
     const chosen = [];
     history.forEach((s, idx) => {
@@ -4421,19 +4443,13 @@
   }
 
   function renderHistory() {
+    pruneHistoryTrackingSets();
     const container = document.getElementById('history-container');
     const history = appState.history || [];
     const searchInput = document.getElementById('history-search-input');
     const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
-    const pappaCount = history.filter(s => Boolean(s.isPappa)).length;
-    const myCount = history.length - pappaCount;
-    const countAllEl = document.getElementById('hist-count-all');
-    const countMyEl = document.getElementById('hist-count-my');
-    const countPappaEl = document.getElementById('hist-count-pappa');
-    if (countAllEl) countAllEl.textContent = `${history.length}`;
-    if (countMyEl) countMyEl.textContent = `${myCount}`;
-    if (countPappaEl) countPappaEl.textContent = `${pappaCount}`;
+    syncHistorySubTabCounts();
 
     const selCount = selectedHistoryKeys.size;
     const clearSelBtn = document.getElementById('btn-clear-hist-sel');
