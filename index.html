@@ -32,9 +32,8 @@
     .btn-wa { background: #25D366; color: #000; font-weight: 700; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
 
-    /* Desktop & Split-Screen Default Top-Tabs Layout (> 600px) */
+    /* Default Desktop & Split-Screen Layout (Exact Purana Top-Tabs Style) */
     .main-tabs-bar {
-      order: 2;
       display: flex;
       gap: 3px;
     }
@@ -81,7 +80,7 @@
     .badge-primary { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid var(--primary); }
     .hidden { display: none !important; }
     .sync-text { font-size: 0.72rem; color: var(--muted); font-family: monospace; }
-    .kbd-tag { background: #1e293b; color: var(--primary); border: 1px solid #334155; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; }
+    .kbd-tag { background: #1e293b; color: var(--primary); border: 1px solid #334155; padding: 1px 5px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; }
     
     .history-card { 
       background: #0b1120; 
@@ -236,7 +235,7 @@
       text-transform: none;
       letter-spacing: 0;
       font-size: 0.76rem;
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 6px;
       background: rgba(255,255,255,0.04);
       border: 1px solid var(--card-border);
@@ -368,47 +367,52 @@
       color: var(--text);
     }
 
-    /* Mobile Bottom Dock & Touch Upgrade (<= 600px) */
-    @media (max-width: 600px) {
-      .container { padding-bottom: 112px; }
-      .btn { padding: 11px 14px; font-size: 0.9rem; min-height: 42px; }
-      .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 34px; }
-      input, select { padding: 10px; font-size: 16px; min-height: 42px; }
-      input[type="date"] { font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
-      .denom-inp { font-size: 16px; min-height: 38px; }
-      .mode-pill { padding: 8px 6px; font-size: 0.76rem; min-height: 38px; }
-      .log-item { padding: 10px 0; }
-      .log-desc { font-size: 0.9rem; }
-      .day-pill { padding: 9px 11px; font-size: 0.84rem; }
-      .main-tabs-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 950;
-        background: rgba(13, 21, 39, 0.96);
-        backdrop-filter: blur(8px);
-        border-top: 1px solid var(--card-border);
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 5px;
-        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
-      }
-      .tab-btn {
-        padding: 6px 3px;
-        background: #0b1120;
-        border: 1px solid var(--card-border);
-        color: var(--muted);
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 0.68rem;
-        min-height: 40px;
-        cursor: pointer;
-        text-align: center;
-        line-height: 1.2;
-      }
-      .tab-btn.active { background: var(--card); color: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    /* Mobile Only Bottom Dock & Touch Layout (Touch Devices / Narrow Phone Screens) */
+    body.is-mobile-view .container { padding-bottom: 112px; }
+    body.is-mobile-view .btn { padding: 11px 14px; font-size: 0.9rem; min-height: 42px; }
+    body.is-mobile-view .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 34px; }
+    body.is-mobile-view input,
+    body.is-mobile-view select { padding: 10px; font-size: 16px; min-height: 42px; }
+    body.is-mobile-view input[type="date"] { font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
+    body.is-mobile-view .denom-inp { font-size: 16px; min-height: 38px; }
+    body.is-mobile-view .mode-pill { padding: 8px 6px; font-size: 0.76rem; min-height: 38px; }
+    body.is-mobile-view .log-item { padding: 10px 0; }
+    body.is-mobile-view .log-desc { font-size: 0.9rem; }
+    body.is-mobile-view .day-pill { padding: 9px 11px; font-size: 0.84rem; }
+    body.is-mobile-view .main-tabs-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 950;
+      background: rgba(13, 21, 39, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--card-border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55);
+    }
+    body.is-mobile-view .tab-btn {
+      flex: none;
+      padding: 6px 3px;
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      min-height: 40px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+    }
+    body.is-mobile-view .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
   </style>
 </head>
@@ -458,6 +462,18 @@
         <button class="btn btn-amber btn-sm" style="padding:9px;" onclick="downloadJSONBackup()">💾 Backup JSON</button>
       </div>
     </div>
+  </div>
+
+  <!-- 8-Tab Switcher (Top Row on Desktop/Split-Screen, Bottom Dock on Mobile) -->
+  <div class="main-tabs-bar">
+    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
+    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
+    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai<br>[C] (<span id="chai-due-badge">₹0</span>)</button>
+    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB<br>[D] (<span id="db-total-badge">₹0</span>)</button>
+    <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
+    <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
+    <button id="tab-emp-btn" class="tab-btn" onclick="switchTab('emp')">👥 Emp<br>[E] (<span id="emp-total-badge">₹0</span>)</button>
+    <button id="tab-denom-btn" class="tab-btn" onclick="switchTab('denom')">💵 Notes<br>[N] (<span id="denom-count-badge">0</span>)</button>
   </div>
 
   <!-- ================= TAB 1: ACTIVE SHIFT VIEW ================= -->
@@ -1355,22 +1371,18 @@
       </div>
     </div>
   </div>
-
-  <!-- 8-Tab Switcher (Bottom Dock on Mobile <= 600px, Top Bar on Desktop > 600px) -->
-  <div class="main-tabs-bar">
-    <button id="tab-active-btn" class="tab-btn active" onclick="switchTab('active')">⚡ Active<br>[A]</button>
-    <button id="tab-history-btn" class="tab-btn" onclick="switchTab('history')">📜 History<br>[H] (<span id="history-count">0</span>)</button>
-    <button id="tab-chai-btn" class="tab-btn" onclick="switchTab('chai')">☕ Chai<br>[C] (<span id="chai-due-badge">₹0</span>)</button>
-    <button id="tab-db-btn" class="tab-btn" onclick="switchTab('db')">🪙 DB<br>[D] (<span id="db-total-badge">₹0</span>)</button>
-    <button id="tab-party-btn" class="tab-btn" onclick="switchTab('party')">🏢 Party<br>[P] (<span id="party-total-badge">₹0</span>)</button>
-    <button id="tab-udhaar-btn" class="tab-btn" onclick="switchTab('udhaar')">📝 Udhaar<br>[U] (<span id="udhaar-total-badge">₹0</span>)</button>
-    <button id="tab-emp-btn" class="tab-btn" onclick="switchTab('emp')">👥 Emp<br>[E] (<span id="emp-total-badge">₹0</span>)</button>
-    <button id="tab-denom-btn" class="tab-btn" onclick="switchTab('denom')">💵 Notes<br>[N] (<span id="denom-count-badge">0</span>)</button>
-  </div>
 </div>
 
 <script>
   const DATA_BRANCH = 'data';
+
+  function applyDeviceLayoutMode() {
+    const isTouchPhone = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                         /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    document.body.classList.toggle('is-mobile-view', Boolean(isTouchPhone));
+  }
+  applyDeviceLayoutMode();
+  window.addEventListener('resize', applyDeviceLayoutMode);
 
   function safeBase64Decode(str) {
     const cleanStr = str.replace(/\s/g, '');
