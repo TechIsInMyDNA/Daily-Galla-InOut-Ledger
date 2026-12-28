@@ -66,7 +66,7 @@
     /* Mobile Math Keypad Strip for Cash / UPI Amount */
     .math-keypad-strip {
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       gap: 4px;
       margin-top: 6px;
     }
@@ -596,12 +596,13 @@
         </div>
         <div class="input-group">
           <label>Amount (₹ / Math: 55+11) [M]</label>
-          <input type="text" id="tx-amount" tabindex="2" inputmode="decimal" placeholder="e.g. 500 or 55+11" autocomplete="off" />
+          <input type="text" id="tx-amount" tabindex="2" inputmode="decimal" placeholder="e.g. 500 or 1000+18%" autocomplete="off" />
           <div class="math-keypad-strip" aria-label="Amount Calculator Keys">
             <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('+')">+</button>
             <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('-')">-</button>
             <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('*')">×</button>
             <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('/')">÷</button>
+            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('%')">%</button>
             <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('.')">.</button>
             <button type="button" class="math-key-btn op-eq" tabindex="-1" onclick="evalTxMathNow()">=</button>
             <button type="button" class="math-key-btn" tabindex="-1" onclick="backspaceTxMath()">⌫</button>
@@ -759,7 +760,7 @@
       </div>
     </div>
 
-    <!-- Payment Given to Atul Card (Rotates with Custom Cups inside Atul Chaiwala Hisaab section) -->
+    <!-- Payment Given to Atul Card -->
     <div class="card">
       <div class="flex-between" style="margin-bottom:10px;">
         <h3 style="font-size:0.9rem; color:var(--green);">💵 Atul ko Payment Diya (Minus Balance)</h3>
@@ -949,7 +950,6 @@
   <div id="view-party" class="hidden" style="display:flex; flex-direction:column; gap:12px; width:100%;">
     <datalist id="party-name-suggestions"></datalist>
 
-    <!-- Sub-Tab Switcher inside Party Tab -->
     <div class="mode-pill-group" style="margin-bottom:0;">
       <button type="button" id="party-sub-out-btn" class="mode-pill active-out" tabindex="-1" onclick="switchPartySubTab('OUT', true)">💸 Cash OUT (Diya) [Q]</button>
       <button type="button" id="party-sub-cd-btn" class="mode-pill" tabindex="-1" onclick="switchPartySubTab('CD', true)">💵 Extra CD IN (Aaya) [W]</button>
@@ -1407,7 +1407,6 @@
     </div>
   </div>
 </div>
-
 <script>
   const DATA_BRANCH = 'data';
 
@@ -1821,9 +1820,17 @@
 
   function evaluateMathInput(val) {
     if (!val) return '';
-    let sanitized = val.toString().replace(/[^0-9+\-*/.]/g, '');
+    let sanitized = val.toString().replace(/[^0-9+\-*/.%]/g, '');
+    if (!sanitized) return val;
     try {
-      if (sanitized && /^[\d+\-*/.]+$/.test(sanitized)) {
+      // Handle patterns like 1000+18% or 1000-5%
+      sanitized = sanitized.replace(/(\d+(?:\.\d+)?)([+-])(\d+(?:\.\d+)?)%/g, (_, base, op, pct) => {
+        return `${base}${op}(${base}*${pct}/100)`;
+      });
+      // Handle remaining % like 5000*1% or 18%
+      sanitized = sanitized.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+      if (sanitized && /^[\d+\-*/().]+$/.test(sanitized)) {
         const res = Function(`"use strict"; return (${sanitized})`)();
         if (!isNaN(res) && isFinite(res)) return Math.round(res * 100) / 100;
       }
@@ -1838,6 +1845,8 @@
     const ops = ['+', '-', '*', '/'];
     if (ops.includes(token) && current.length > 0 && ops.includes(current.slice(-1))) {
       amtField.value = current.slice(0, -1) + token;
+    } else if (token === '%' && current.endsWith('%')) {
+      return;
     } else {
       amtField.value = current + token;
     }
@@ -1972,7 +1981,6 @@
       });
     }
 
-    // Chai Tab: Rotate inside Atul Chaiwala Hisaab section (Custom Cups <-> Paid Amount <-> Payment Note <-> Record Payment)
     customCupsInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); addCustomChai(); }
       if (e.key === 'Tab' && e.shiftKey && chaiPayBtn) { e.preventDefault(); chaiPayBtn.focus(); }
@@ -1994,7 +2002,6 @@
       });
     }
 
-    // DB Tab: Rotate inside DB Ledger section (Custom DB Input <-> + Add Button)
     customDbInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); addCustomDb(); }
       if (e.key === 'Tab' && e.shiftKey && customDbBtn) { e.preventDefault(); customDbBtn.focus(); }
@@ -2031,7 +2038,6 @@
       });
     }
 
-    // Udhaar Tab: Rotate inside Pending Udhaar section
     if (udhaarNameInput && udhaarAmtInput && udhaarNoteInput && udhaarSaveBtn) {
       udhaarNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); udhaarAmtInput.focus(); }
@@ -2045,7 +2051,6 @@
       });
     }
 
-    // Employee Expense Tab: Rotate inside Employee Expense Ledger section
     if (empNameInput && empAmtInput && empNoteInput && empSaveBtn) {
       empNameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); empAmtInput.focus(); }
@@ -2059,7 +2064,6 @@
       });
     }
 
-    // Denomination Tab Rotation & Enter-to-Next
     const denomFieldIds = [...DENOM_ITEMS.map(d => `dn-${d.id}`), 'dn-note-input'];
     denomFieldIds.forEach((fid, idx) => {
       const el = document.getElementById(fid);
@@ -2362,7 +2366,6 @@
     }
   }
 
-  // ==================== EXPORT CSV & JSON BACKUP ====================
   function downloadFile(filename, content, mimeType) {
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
@@ -2428,7 +2431,6 @@
     downloadFile(`Galla_Ledger_${getTimestampTag()}.csv`, csvStr, 'text/csv;charset=utf-8;');
   }
 
-  // ==================== CASH DENOMINATION TAB FUNCTIONS ====================
   function clearDenomDateFilter() {
     const fFrom = document.getElementById('denom-filter-from');
     const fTo = document.getElementById('denom-filter-to');
@@ -2617,7 +2619,6 @@
     `).join('');
   }
 
-  // ==================== EMPLOYEE EXPENSE FUNCTIONS ====================
   function clearEmpDateFilter() {
     const fFrom = document.getElementById('emp-filter-from');
     const fTo = document.getElementById('emp-filter-to');
@@ -2839,7 +2840,6 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== UDHAAR / CHILLAR FUNCTIONS ====================
   function clearUdhaarDateFilter() {
     const fFrom = document.getElementById('udhaar-filter-from');
     const fTo = document.getElementById('udhaar-filter-to');
@@ -3011,7 +3011,6 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== PARTY PAYMENT (OUT) & EXTRA CD IN FUNCTIONS ====================
   function clearPartyDateFilter() {
     const fFrom = document.getElementById('party-filter-from');
     const fTo = document.getElementById('party-filter-to');
@@ -3222,7 +3221,6 @@
       }
     }
 
-    // Render Cash OUT list
     const filteredLogs = logs.filter(item => {
       if (!matchesDateFilter(item, outDateFilter)) return false;
       if (!query) return true;
@@ -3291,7 +3289,6 @@
       `).join('');
     }
 
-    // Render Extra CD IN list
     const cdSearchInput = document.getElementById('party-cd-search-input');
     const cdQuery = cdSearchInput ? cdSearchInput.value.trim().toLowerCase() : '';
     const filteredCdLogs = cdLogs.filter(item => {
@@ -3443,7 +3440,6 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== DB (DAAN BHIKARI) FUNCTIONS ====================
   function clearDbDateFilter() {
     const fFrom = document.getElementById('db-filter-from');
     const fTo = document.getElementById('db-filter-to');
@@ -3614,7 +3610,6 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== ATUL CHAIWALA & EMPLOYEE CHAI FUNCTIONS ====================
   function setChaiRate() {
     ensureChaiState();
     const newRateStr = prompt("1 Cup Chai ka rate set karein (₹):", appState.atulChai.rate);
@@ -3891,7 +3886,6 @@
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  // ==================== SHIFT FUNCTIONS (WITH PAPPA MODE, UPI BANK, EDIT/DELETE/UNDO & SIMPLE PROMPT CLOSE) ====================
   function startShift() {
     let openVal = parseFloat(document.getElementById('in-open-cash').value);
     if (isNaN(openVal)) {
@@ -4360,7 +4354,6 @@
     return text.toString().replace(new RegExp(`(${escaped})`, 'gi'), `<mark class="match-hl">$1</mark>`);
   }
 
-  // ==================== GULLAK (CASH + UPI) & ANALYTICS ====================
   function getShiftGullakAmount(shift) {
     const baseAmt = Number(shift.actualCashCounted ?? (shift.expectedCash || 0));
     if (!baseAmt || baseAmt <= 0) return 0;
