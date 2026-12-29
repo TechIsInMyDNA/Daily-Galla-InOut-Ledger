@@ -63,28 +63,66 @@
     .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 6px; }
     .grid-5 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.35fr; gap: 6px; }
 
-    /* Mobile Math Keypad Strip for Cash / UPI Amount */
+    /* Mobile Math Keypad Strip + Memory Row (M+, M-, MRC) */
+    .math-keypad-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
     .math-keypad-strip {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
       gap: 4px;
-      margin-top: 6px;
+    }
+    .math-mem-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr 1.35fr;
+      gap: 4px;
+      align-items: center;
     }
     .math-key-btn {
       background: #0b1120;
       border: 1px solid var(--card-border);
       color: var(--primary);
       border-radius: 6px;
-      padding: 7px 2px;
-      font-size: 0.85rem;
+      padding: 6px 2px;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
-      min-height: 36px;
+      min-height: 34px;
       transition: 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .math-key-btn:active { transform: scale(0.95); background: #1e293b; }
     .math-key-btn.op-eq { background: rgba(16, 185, 129, 0.16); border-color: var(--green); color: var(--green); }
     .math-key-btn.op-clr { background: rgba(244, 63, 94, 0.14); border-color: var(--red); color: var(--red); }
+    .math-key-btn.op-mem { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); font-size: 0.72rem; }
+    .math-mem-badge {
+      background: #090d16;
+      border: 1px dashed var(--card-border);
+      color: var(--muted);
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 4px;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .math-mem-badge.has-val {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
 
     .stat-box { background: #0b1120; border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; text-align: center; }
     .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 4px; }
@@ -400,7 +438,9 @@
     body.is-mobile-view input[type="date"] { font-size: 0.85rem; padding: 6px 8px; min-height: 36px; }
     body.is-mobile-view .denom-inp { font-size: 16px; min-height: 38px; }
     body.is-mobile-view .mode-pill { padding: 8px 6px; font-size: 0.76rem; min-height: 38px; }
-    body.is-mobile-view .math-key-btn { min-height: 40px; font-size: 0.95rem; }
+    body.is-mobile-view .math-key-btn { min-height: 38px; font-size: 0.92rem; }
+    body.is-mobile-view .math-key-btn.op-mem { font-size: 0.76rem; }
+    body.is-mobile-view .math-mem-badge { min-height: 38px; font-size: 0.72rem; }
     body.is-mobile-view .log-item { padding: 10px 0; }
     body.is-mobile-view .log-desc { font-size: 0.9rem; }
     body.is-mobile-view .day-pill { padding: 9px 11px; font-size: 0.84rem; }
@@ -595,21 +635,13 @@
           </select>
         </div>
         <div class="input-group">
-          <label>Amount (₹ / Math: 55+11) [M]</label>
+          <label>Amount (₹ / Math: 1000+18%) [M]</label>
           <input type="text" id="tx-amount" tabindex="2" inputmode="decimal" placeholder="e.g. 500 or 1000+18%" autocomplete="off" />
-          <div class="math-keypad-strip" aria-label="Amount Calculator Keys">
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('+')">+</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('-')">-</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('*')">×</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('/')">÷</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('%')">%</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="insertTxMath('.')">.</button>
-            <button type="button" class="math-key-btn op-eq" tabindex="-1" onclick="evalTxMathNow()">=</button>
-            <button type="button" class="math-key-btn" tabindex="-1" onclick="backspaceTxMath()">⌫</button>
-            <button type="button" class="math-key-btn op-clr" tabindex="-1" onclick="clearTxMath()">C</button>
-          </div>
         </div>
       </div>
+      <!-- Full-width Calculator & Memory Strip for Cash/UPI -->
+      <div class="math-keypad-wrap" data-calc-target="tx-amount" style="margin-top:-4px; margin-bottom:10px;"></div>
+
       <div class="input-group">
         <label>Reason / Note / Party</label>
         <input type="text" id="tx-desc" tabindex="3" placeholder="Chai / Distributor payment / Dawa bikri" autocomplete="off" />
@@ -984,9 +1016,12 @@
           </div>
           <div class="input-group" style="margin-bottom:6px;">
             <label>Amount (₹ / Math: 500+200)</label>
-            <input type="text" id="party-amount-input" tabindex="31" placeholder="e.g. 1500" autocomplete="off" />
+            <input type="text" id="party-amount-input" tabindex="31" inputmode="decimal" placeholder="e.g. 1500" autocomplete="off" />
           </div>
         </div>
+        <!-- Calculator & Memory Strip for Party Cash OUT -->
+        <div class="math-keypad-wrap" data-calc-target="party-amount-input" style="margin-top:0; margin-bottom:8px;"></div>
+
         <div class="input-group" style="margin-bottom:8px;">
           <label>Note / Bill No. (Optional)</label>
           <input type="text" id="party-note-input" tabindex="32" placeholder="Bill #123 / Cash Payment" autocomplete="off" />
@@ -1078,9 +1113,12 @@
           </div>
           <div class="input-group" style="margin-bottom:6px;">
             <label>CD Amount (₹ / Math)</label>
-            <input type="text" id="party-cd-amount-input" tabindex="36" placeholder="e.g. 250" autocomplete="off" />
+            <input type="text" id="party-cd-amount-input" tabindex="36" inputmode="decimal" placeholder="e.g. 250" autocomplete="off" />
           </div>
         </div>
+        <!-- Calculator & Memory Strip for Party Extra CD IN -->
+        <div class="math-keypad-wrap" data-calc-target="party-cd-amount-input" style="margin-top:0; margin-bottom:8px;"></div>
+
         <div class="input-group" style="margin-bottom:8px;">
           <label>Note / Bill No. (Optional)</label>
           <input type="text" id="party-cd-note-input" tabindex="37" placeholder="CD Discount / Cash Received" autocomplete="off" />
@@ -1173,9 +1211,12 @@
         </div>
         <div class="input-group" style="margin-bottom:6px;">
           <label>Amount (₹)</label>
-          <input type="text" id="udhaar-amount-input" tabindex="41" placeholder="e.g. 150" autocomplete="off" />
+          <input type="text" id="udhaar-amount-input" tabindex="41" inputmode="decimal" placeholder="e.g. 150" autocomplete="off" />
         </div>
       </div>
+      <!-- Calculator & Memory Strip for Udhaar -->
+      <div class="math-keypad-wrap" data-calc-target="udhaar-amount-input" style="margin-top:0; margin-bottom:8px;"></div>
+
       <div class="input-group" style="margin-bottom:10px;">
         <label>Note (Optional)</label>
         <input type="text" id="udhaar-note-input" tabindex="42" placeholder="Dawa baki / Chillar" autocomplete="off" />
@@ -1254,9 +1295,12 @@
         </div>
         <div class="input-group" style="margin-bottom:6px;">
           <label>Amount (₹ / Math: 100+50)</label>
-          <input type="text" id="emp-amount-input" tabindex="51" placeholder="e.g. 200" autocomplete="off" />
+          <input type="text" id="emp-amount-input" tabindex="51" inputmode="decimal" placeholder="e.g. 200" autocomplete="off" />
         </div>
       </div>
+      <!-- Calculator & Memory Strip for Employee Expense -->
+      <div class="math-keypad-wrap" data-calc-target="emp-amount-input" style="margin-top:0; margin-bottom:8px;"></div>
+
       <div class="input-group" style="margin-bottom:8px;">
         <label>Reason / Note (Optional)</label>
         <input type="text" id="emp-note-input" tabindex="52" placeholder="Salary Advance / Kharcha / Nasta" autocomplete="off" />
@@ -1407,6 +1451,7 @@
     </div>
   </div>
 </div>
+
 <script>
   const DATA_BRANCH = 'data';
 
@@ -1538,6 +1583,10 @@
   let currentTxMode = 'CASH';
   let lastDeletedEntry = null;
   let undoTimer = null;
+
+  // Shared Calculator Memory (persisted locally)
+  let calcMemory = parseFloat(localStorage.getItem('gl_calc_memory')) || 0;
+  let mrcArmed = false;
 
   const DENOM_ITEMS = [
     { id: 'n500', val: 500, label: 'Note ₹500', kind: 'NOTE' },
@@ -1838,41 +1887,125 @@
     return val;
   }
 
-  function insertTxMath(token) {
-    const amtField = document.getElementById('tx-amount');
-    if (!amtField) return;
-    const current = amtField.value || '';
+  // ==================== SHARED CALCULATOR & MEMORY ENGINE (M+, M-, MRC) ====================
+  function updateCalcMemoryBadges() {
+    const rounded = Math.round(calcMemory * 100) / 100;
+    localStorage.setItem('gl_calc_memory', String(rounded));
+    document.querySelectorAll('.math-mem-badge').forEach(el => {
+      el.textContent = `M: ₹${rounded}`;
+      el.classList.toggle('has-val', rounded !== 0);
+    });
+  }
+
+  function calcInsert(targetId, token) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    const current = field.value || '';
     const ops = ['+', '-', '*', '/'];
     if (ops.includes(token) && current.length > 0 && ops.includes(current.slice(-1))) {
-      amtField.value = current.slice(0, -1) + token;
+      field.value = current.slice(0, -1) + token;
     } else if (token === '%' && current.endsWith('%')) {
       return;
     } else {
-      amtField.value = current + token;
+      field.value = current + token;
     }
-    amtField.focus();
+    field.focus();
   }
 
-  function evalTxMathNow() {
-    const amtField = document.getElementById('tx-amount');
-    if (!amtField) return;
-    const calc = evaluateMathInput(amtField.value);
-    if (calc !== '') amtField.value = calc;
-    amtField.focus();
+  function calcEvalNow(targetId) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    const calc = evaluateMathInput(field.value);
+    if (calc !== '') field.value = calc;
+    field.focus();
   }
 
-  function backspaceTxMath() {
-    const amtField = document.getElementById('tx-amount');
-    if (!amtField) return;
-    amtField.value = (amtField.value || '').slice(0, -1);
-    amtField.focus();
+  function calcBackspace(targetId) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    field.value = (field.value || '').slice(0, -1);
+    field.focus();
   }
 
-  function clearTxMath() {
-    const amtField = document.getElementById('tx-amount');
-    if (!amtField) return;
-    amtField.value = '';
-    amtField.focus();
+  function calcClear(targetId) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    field.value = '';
+    field.focus();
+  }
+
+  function calcMemAdd(targetId) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    const val = parseFloat(evaluateMathInput(field.value));
+    if (!isNaN(val) && isFinite(val)) {
+      field.value = val;
+      calcMemory = Math.round((calcMemory + val) * 100) / 100;
+      updateCalcMemoryBadges();
+    }
+    field.focus();
+  }
+
+  function calcMemSub(targetId) {
+    mrcArmed = false;
+    const field = document.getElementById(targetId);
+    if (!field) return;
+    const val = parseFloat(evaluateMathInput(field.value));
+    if (!isNaN(val) && isFinite(val)) {
+      field.value = val;
+      calcMemory = Math.round((calcMemory - val) * 100) / 100;
+      updateCalcMemoryBadges();
+    }
+    field.focus();
+  }
+
+  function calcMemRecallClear(targetId) {
+    const field = document.getElementById(targetId);
+    if (mrcArmed) {
+      // Second consecutive tap: Clear Memory
+      calcMemory = 0;
+      mrcArmed = false;
+      updateCalcMemoryBadges();
+    } else {
+      // First tap: Recall Memory into target input
+      if (field) {
+        const rounded = Math.round(calcMemory * 100) / 100;
+        field.value = rounded !== 0 ? String(rounded) : '0';
+        field.focus();
+      }
+      mrcArmed = true;
+    }
+  }
+
+  function initMathKeypads() {
+    document.querySelectorAll('.math-keypad-wrap[data-calc-target]').forEach(container => {
+      const targetId = container.getAttribute('data-calc-target');
+      container.innerHTML = `
+        <div class="math-keypad-strip" aria-label="Amount Calculator Keys">
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','+')">+</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','-')">-</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','*')">×</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','/')">÷</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','%')">%</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcInsert('${targetId}','.')">.</button>
+          <button type="button" class="math-key-btn op-eq" tabindex="-1" onclick="calcEvalNow('${targetId}')">=</button>
+          <button type="button" class="math-key-btn" tabindex="-1" onclick="calcBackspace('${targetId}')">⌫</button>
+          <button type="button" class="math-key-btn op-clr" tabindex="-1" onclick="calcClear('${targetId}')">C</button>
+        </div>
+        <div class="math-mem-strip" aria-label="Calculator Memory Keys">
+          <button type="button" class="math-key-btn op-mem" tabindex="-1" onclick="calcMemAdd('${targetId}')" title="Add to Memory">M+</button>
+          <button type="button" class="math-key-btn op-mem" tabindex="-1" onclick="calcMemSub('${targetId}')" title="Subtract from Memory">M-</button>
+          <button type="button" class="math-key-btn op-mem" tabindex="-1" onclick="calcMemRecallClear('${targetId}')" title="Tap once to Recall, twice to Clear">MRC</button>
+          <div class="math-mem-badge" title="Stored Calculator Memory">M: ₹0</div>
+        </div>
+      `;
+    });
+    updateCalcMemoryBadges();
   }
 
   function setTxMode(mode) {
@@ -4653,6 +4786,7 @@
     }
   }
 
+  initMathKeypads();
   loadConfigFields();
   loadLocalState();
   setupInputHandlers();
